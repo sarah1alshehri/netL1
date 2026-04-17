@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS 625 — Intro to Network Security</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Tajawal:wght@300;400;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050b14;
+  --s1: #0a1628;
+  --s2: #0f1f38;
+  --border: #1a3358;
+  --acc: #ff6b35;
+  --acc2: #00c8ff;
+  --acc3: #7fffb0;
+  --text: #ddeeff;
+  --muted: #5580aa;
+  --ok: #00ee88;
+  --err: #ff3366;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(0,200,255,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,200,255,0.03) 1px,transparent 1px);
+  background-size:50px 50px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── NAV ── */
+nav {
+position:fixed;top:0;left:0;right:0;z-index:200;
+background:rgba(5,11,20,0.95);
+backdrop-filter:blur(10px);
+border-bottom:1px solid var(–border);
+display:flex;align-items:center;
+padding:0 1.5rem;height:56px;gap:0.5rem;
+}
+.nav-brand {
+font-family:‘IBM Plex Mono’,monospace;
+color:var(–acc);font-size:0.75rem;
+letter-spacing:2px;margin-right:auto;
+white-space:nowrap;
+}
+.nav-btn {
+background:none;border:none;cursor:pointer;
+font-family:‘IBM Plex Mono’,monospace;
+font-size:0.65rem;letter-spacing:1px;
+text-transform:uppercase;color:var(–muted);
+padding:0 0.9rem;height:56px;
+border-bottom:2px solid transparent;
+transition:all 0.2s;white-space:nowrap;
+}
+.nav-btn:hover { color:var(–text); }
+.nav-btn.on { color:var(–acc2); border-bottom-color:var(–acc2); }
+
+/* ── PAGES ── */
+.page { display:none;margin-top:56px;position:relative;z-index:1; }
+.page.on { display:block; }
+.wrap { max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem; }
+
+/* ── HERO ── */
+.hero-badge {
+font-family:‘IBM Plex Mono’,monospace;
+font-size:0.65rem;letter-spacing:3px;
+color:var(–acc);text-transform:uppercase;
+margin-bottom:1rem;
+}
+.hero-h1 {
+font-size:clamp(2rem,5vw,4rem);
+font-weight:800;line-height:1.05;
+margin-bottom:0.5rem;
+}
+.hi { color:var(–acc2); }
+.hero-ar {
+font-family:‘Tajawal’,sans-serif;
+color:var(–muted);font-size:1rem;
+direction:rtl;text-align:right;
+margin-bottom:2rem;
+}
+.stats {
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+gap:1rem;margin-bottom:2.5rem;
+}
+.stat {
+background:var(–s1);border:1px solid var(–border);
+border-radius:8px;padding:1rem;text-align:center;
+transition:border-color 0.2s;
+}
+.stat:hover { border-color:var(–acc2); }
+.stat-n {
+font-family:‘IBM Plex Mono’,monospace;
+font-size:1.8rem;color:var(–acc);display:block;
+}
+.stat-l {
+font-size:0.68rem;color:var(–muted);
+text-transform:uppercase;letter-spacing:1px;
+margin-top:0.2rem;
+}
+.tip-box {
+background:rgba(0,200,255,0.05);
+border:1px solid rgba(0,200,255,0.15);
+border-radius:8px;padding:0.9rem 1.2rem;
+margin-bottom:2rem;
+font-family:‘Tajawal’,sans-serif;
+font-size:0.92rem;direction:rtl;text-align:right;
+color:#a0c0d8;
+}
+.tip-box strong { color:var(–acc2); }
+
+/* ── CONCEPT CARDS ── */
+.cards-grid {
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+gap:1.2rem;
+}
+.ccard {
+background:var(–s1);border:1px solid var(–border);
+border-radius:10px;overflow:hidden;
+transition:transform 0.2s,border-color 0.2s,box-shadow 0.2s;
+}
+.ccard:hover {
+transform:translateY(-2px);
+border-color:var(–acc);
+box-shadow:0 6px 24px rgba(255,107,53,0.1);
+}
+.ccard-head {
+display:flex;align-items:center;gap:0.8rem;
+padding:1rem 1.2rem;border-bottom:1px solid var(–border);
+}
+.ccard-ico {
+width:36px;height:36px;border-radius:7px;
+display:flex;align-items:center;justify-content:center;
+font-size:1.1rem;flex-shrink:0;
+}
+.ccard-title { font-size:0.92rem;font-weight:700; }
+.ccard-tag {
+font-family:‘IBM Plex Mono’,monospace;
+font-size:0.58rem;color:var(–acc);
+letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;
+}
+.ccard-body { padding:1rem 1.2rem; }
+.ccard-en {
+font-size:0.82rem;line-height:1.6;color:var(–text);
+border-left:2px solid var(–acc2);padding-left:0.8rem;
+margin-bottom:0.7rem;
+}
+.ccard-ar {
+font-family:‘Tajawal’,sans-serif;
+font-size:0.88rem;line-height:1.7;color:#9bbbd0;
+direction:rtl;text-align:right;
+background:rgba(0,200,255,0.04);
+padding:0.6rem 0.8rem;border-radius:6px;
+border-right:2px solid var(–acc);
+}
+.tags-row { display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.7rem; }
+.tag {
+font-family:‘IBM Plex Mono’,monospace;
+font-size:0.6rem;padding:0.18rem 0.55rem;border-radius:3px;
+background:rgba(0,200,255,0.08);color:var(–acc2);
+border:1px solid rgba(0,200,255,0.18);
+}
+
+/* ── SECTION DIVIDER ── */
+.sdiv {
+display:flex;align-items:center;gap:0.8rem;
+margin:2.5rem 0 1.5rem;
+}
+.sdiv-line { flex:1;height:1px;background:var(–border); }
+.sdiv-lbl {
+font-family:‘IBM Plex Mono’,monospace;
+font-size:0.65rem;color:var(–acc);
+letter-spacing:2px;text-transform:uppercase;white-space:nowrap;
+}
+
+/* ── CHEAT ── */
+.sec-hdr { margin-bottom:2rem; }
+.sec-sub { font-family:‘IBM Plex Mono’,monospace;font-size:0.65rem;letter-spacing:3px;color:var(–acc);text-transform:uppercase;margin-bottom:0.4rem; }
+.sec-title { font-size:1.8rem;font-weight:800; }
+.sec-ar { font-family:‘Tajawal’,sans-serif;color:var(–muted);font-size:0.95rem;direction:rtl;text-align:right;margin-top:0.3rem; }
+
+.cheat-grid {
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+gap:0.9rem;
+}
+.cheat-card {
+background:var(–s1);border:1px solid var(–border);
+border-radius:7px;padding:0.9rem 1rem;
+}
+.cheat-term {
+font-family:‘IBM Plex Mono’,monospace;
+font-size:0.82rem;color:var(–acc2);
+letter-spacing:0.5px;margin-bottom:0.3rem;
+}
+.cheat-def {
+font-size:0.78rem;line-height:1.55;color:var(–text);
+margin-bottom:0.35rem;
+}
+.cheat-ar {
+font-family:‘Tajawal’,sans-serif;
+font-size:0.8rem;color:#7799aa;
+direction:rtl;text-align:right;line-height:1.5;
+}
+
+/* ── EXAM ── */
+.exam-hdr {
+background:var(–s1);border:1px solid var(–border);
+border-radius:10px;padding:1.5rem;
+margin-bottom:1.5rem;
+display:flex;align-items:center;
+justify-content:space-between;flex-wrap:wrap;gap:1rem;
+}
+.exam-title { font-size:1.3rem;font-weight:800; }
+.exam-desc {
+font-family:‘Tajawal’,sans-serif;color:var(–muted);
+font-size:0.88rem;direction:rtl;text-align:right;margin-top:0.2rem;
+}
+.emeta { display:flex;gap:1.5rem;align-items:center; }
+.emeta-val {
+font-family:‘IBM Plex Mono’,monospace;
+font-size:1.4rem;color:var(–acc2);display:block;
+}
+.emeta-lbl { font-size:0.62rem;color:var(–muted);text-transform:uppercase;letter-spacing:1px;font-family:‘IBM Plex Mono’,monospace; }
+
+.btn {
+padding:0.6rem 1.3rem;border-radius:7px;border:none;
+cursor:pointer;font-family:‘IBM Plex Mono’,monospace;
+font-size:0.72rem;letter-spacing:1px;text-transform:uppercase;
+transition:all 0.2s;
+}
+.btn-p { background:var(–acc2);color:var(–bg);font-weight:700; }
+.btn-p:hover { opacity:0.88;transform:translateY(-1px); }
+.btn-s { background:transparent;color:var(–acc2);border:1px solid var(–acc2); }
+.btn-s:hover { background:rgba(0,200,255,0.1); }
+.btns-row { display:flex;gap:0.8rem;margin-bottom:1.5rem;flex-wrap:wrap; }
+
+.prog-wrap { height:4px;background:var(–border);border-radius:2px;margin-bottom:1.5rem;overflow:hidden; }
+.prog-fill { height:100%;background:linear-gradient(90deg,var(–acc2),var(–acc));border-radius:2px;transition:width 0.4s; }
+
+/* ── SCORE PANEL ── */
+.score-panel {
+background:var(–s1);border:1px solid var(–border);
+border-radius:10px;padding:1.5rem;
+margin-bottom:1.5rem;display:none;
+}
+.score-panel.on { display:block; }
+.score-inner { display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap; }
+.score-ring {
+width:90px;height:90px;border-radius:50%;
+border:3px solid var(–acc2);
+display:flex;flex-direction:column;
+align-items:center;justify-content:center;flex-shrink:0;
+}
+.score-pct { font-family:‘IBM Plex Mono’,monospace;font-size:1.4rem;color:var(–acc2);font-weight:700; }
+.score-grade { font-size:0.6rem;color:var(–muted);letter-spacing:1px;font-family:‘IBM Plex Mono’,monospace; }
+.score-rows { flex:1;min-width:180px; }
+.score-row { display:flex;justify-content:space-between;padding:0.28rem 0;font-size:0.82rem;border-bottom:1px solid var(–border); }
+.score-row:last-child { border-bottom:none; }
+.ok { color:var(–ok); }
+.er { color:var(–err); }
+.score-msg {
+font-family:‘Tajawal’,sans-serif;font-size:0.95rem;
+direction:rtl;text-align:right;
+margin-top:1rem;padding-top:1rem;
+border-top:1px solid var(–border);color:#a0bbd0;
+}
+
+/* ── QUESTION BLOCK ── */
+.qblock {
+background:var(–s1);border:1px solid var(–border);
+border-radius:10px;padding:1.3rem;margin-bottom:1rem;
+transition:border-color 0.3s;
+}
+.qblock.c { border-color:var(–ok); }
+.qblock.w { border-color:var(–err); }
+
+.qmeta { display:flex;gap:0.4rem;align-items:center;margin-bottom:0.7rem; }
+.qnum { font-family:‘IBM Plex Mono’,monospace;font-size:0.62rem;color:var(–muted); }
+.qbadge {
+font-family:‘IBM Plex Mono’,monospace;font-size:0.58rem;
+padding:0.13rem 0.45rem;border-radius:3px;text-transform:uppercase;letter-spacing:0.8px;
+}
+.mc-badge { background:rgba(0,200,255,0.1);color:var(–acc2); }
+.tf-badge { background:rgba(127,255,176,0.1);color:var(–acc3); }
+.qtopic { font-family:‘IBM Plex Mono’,monospace;font-size:0.58rem;color:var(–acc);margin-left:auto; }
+
+.qtext { font-size:0.9rem;line-height:1.6;margin-bottom:1rem;color:var(–text); }
+
+.mc-opts { display:flex;flex-direction:column;gap:0.5rem; }
+.mc-opt {
+display:flex;align-items:flex-start;gap:0.7rem;
+padding:0.65rem 0.9rem;border-radius:7px;
+border:1px solid var(–border);background:var(–s2);
+cursor:pointer;transition:all 0.15s;
+text-align:left;color:var(–text);
+font-size:0.84rem;line-height:1.45;
+font-family:‘Outfit’,sans-serif;
+width:100%;
+}
+.mc-opt:hover:not([disabled]) { border-color:var(–acc2);background:rgba(0,200,255,0.05); }
+.mc-opt.c { border-color:var(–ok);background:rgba(0,238,136,0.07);color:var(–ok); }
+.mc-opt.w { border-color:var(–err);background:rgba(255,51,102,0.07);color:var(–err); }
+.mc-opt.rc { border-color:var(–ok);background:rgba(0,238,136,0.04); }
+
+.opt-l {
+width:22px;height:22px;border-radius:50%;
+border:1px solid var(–border);
+display:flex;align-items:center;justify-content:center;
+font-family:‘IBM Plex Mono’,monospace;font-size:0.6rem;
+flex-shrink:0;margin-top:1px;transition:all 0.15s;
+}
+.mc-opt.c .opt-l { background:var(–ok);border-color:var(–ok);color:var(–bg); }
+.mc-opt.w .opt-l { background:var(–err);border-color:var(–err);color:#fff; }
+
+.tf-opts { display:flex;gap:0.8rem; }
+.tf-btn {
+flex:1;padding:0.8rem;border-radius:7px;
+border:1px solid var(–border);background:var(–s2);
+cursor:pointer;font-family:‘IBM Plex Mono’,monospace;
+font-size:0.8rem;font-weight:700;letter-spacing:2px;
+color:var(–text);transition:all 0.15s;
+}
+.tf-btn:hover:not([disabled]) { border-color:var(–acc2); }
+.tf-btn.c { border-color:var(–ok);background:rgba(0,238,136,0.09);color:var(–ok); }
+.tf-btn.w { border-color:var(–err);background:rgba(255,51,102,0.09);color:var(–err); }
+.tf-btn.rc { border-color:var(–ok);background:rgba(0,238,136,0.04); }
+
+.qfb {
+margin-top:0.9rem;padding:0.75rem 1rem;
+border-radius:7px;font-size:0.82rem;display:none;line-height:1.5;
+}
+.qfb.on { display:block; }
+.qfb.cfb { background:rgba(0,238,136,0.07);border:1px solid rgba(0,238,136,0.2);color:var(–ok); }
+.qfb.wfb { background:rgba(255,51,102,0.07);border:1px solid rgba(255,51,102,0.2);color:#ff8899; }
+.fb-en { font-size:0.8rem;margin-bottom:0.35rem; }
+.fb-ar {
+font-family:‘Tajawal’,sans-serif;font-size:0.84rem;
+direction:rtl;text-align:right;color:rgba(255,255,255,0.65);
+border-top:1px solid rgba(255,255,255,0.1);padding-top:0.35rem;margin-top:0.35rem;
+}
+
+/* ── PULSE ── */
+.pulse { display:inline-block;width:7px;height:7px;border-radius:50%;background:var(–ok);animation:pulse 2s infinite;margin-right:0.4rem; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.3;transform:scale(0.6)} }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(–bg); }
+::-webkit-scrollbar-thumb { background:var(–border);border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:var(–acc2); }
+
+.nav-btn.hard-tab { color:#ff4488; }
+.nav-btn.hard-tab:hover { color:#ff6699; }
+.nav-btn.hard-tab.on { color:#ff4488; border-bottom-color:#ff4488; }
+
+.hard-badge {
+display:inline-flex;align-items:center;gap:0.5rem;
+background:rgba(255,68,136,0.12);border:1px solid rgba(255,68,136,0.3);
+border-radius:6px;padding:0.4rem 0.9rem;
+font-family:‘IBM Plex Mono’,monospace;font-size:0.65rem;
+color:#ff4488;letter-spacing:1.5px;text-transform:uppercase;
+margin-bottom:1.2rem;
+}
+.hard-warning {
+background:rgba(255,68,136,0.06);
+border:1px solid rgba(255,68,136,0.2);
+border-radius:8px;padding:1rem 1.2rem;
+margin-bottom:1.5rem;
+font-family:‘Tajawal’,sans-serif;
+font-size:0.92rem;direction:rtl;text-align:right;color:#ffaabb;
+}
+.hard-warning strong { color:#ff4488; }
+.hstat-row {
+display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+gap:0.8rem;margin-bottom:2rem;
+}
+.hstat {
+background:rgba(255,68,136,0.07);
+border:1px solid rgba(255,68,136,0.2);
+border-radius:8px;padding:0.9rem;text-align:center;
+}
+.hstat-n {
+font-family:‘IBM Plex Mono’,monospace;
+font-size:1.6rem;color:#ff4488;display:block;
+}
+.hstat-l { font-size:0.65rem;color:var(–muted);text-transform:uppercase;letter-spacing:1px; }
+
+@media(max-width:600px){
+.nav-btn.hard-tab { font-size:0.55rem;padding:0 0.5rem; }
+}
+</style>
+
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">CS 625 // NET-SEC</div>
+  <button class="nav-btn on" onclick="show('p0',this)">Overview</button>
+  <button class="nav-btn" onclick="show('p1',this)">Concepts</button>
+  <button class="nav-btn" onclick="show('p2',this)">Cheatsheet</button>
+  <button class="nav-btn" onclick="show('p3',this)">Exam</button>
+  <button class="nav-btn hard-tab" onclick="show('p4',this)">🔥 Hard Mode</button>
+</nav>
+
+<!-- ══ PAGE 0 — OVERVIEW ══ -->
+
+<div id="p0" class="page on">
+<div class="wrap">
+  <div class="hero-badge">CS 625 · Introduction to Network Security Attacks</div>
+  <h1 class="hero-h1">Network Security<br><span class="hi">Attacks &amp; Defense</span></h1>
+  <p class="hero-ar">محاضرة شاملة: المصطلحات، أنواع الهجمات، الثغرات، وأنواع المهاجمين — مع شرح بالعربي واختبار تفاعلي</p>
+
+  <div class="stats">
+    <div class="stat"><span class="stat-n">15</span><div class="stat-l">Key Topics</div></div>
+    <div class="stat"><span class="stat-n">60</span><div class="stat-l">Exam Questions</div></div>
+    <div class="stat"><span class="stat-n">35</span><div class="stat-l">MCQ</div></div>
+    <div class="stat"><span class="stat-n">25</span><div class="stat-l">True / False</div></div>
+  </div>
+
+  <div class="tip-box">
+    💡 <strong>كيف تستخدم الموقع؟</strong> ابدأ بـ <strong>Concepts</strong> تفهم المفاهيم، ثم <strong>Cheatsheet</strong> للمراجعة السريعة، وأخيراً <strong>Exam</strong> لتختبر نفسك — الأسئلة كلها بالإنجليزي تماماً كالاختبار الحقيقي!
+  </div>
+
+  <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">Quick Preview</div><div class="sdiv-line"></div></div>
+
+  <div class="cards-grid">
+    <div class="ccard">
+      <div class="ccard-head">
+        <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">🎯</div>
+        <div><div class="ccard-title">Asset</div><div class="ccard-tag">Core Term</div></div>
+      </div>
+      <div class="ccard-body">
+        <div class="ccard-en">Anything of value to an attacker — tangible (servers, databases, devices) or intangible (data, reputation, credentials) — that must be protected.</div>
+        <div class="ccard-ar">الأصل: أي شيء ذو قيمة للمهاجم يجب حمايته — ملموس مثل السيرفرات والأجهزة، أو غير ملموس مثل البيانات والسمعة.</div>
+        <div class="tags-row"><span class="tag">Tangible</span><span class="tag">Intangible</span></div>
+      </div>
+    </div>
+
+```
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,107,53,0.1)">⚡</div>
+    <div><div class="ccard-title">Threat</div><div class="ccard-tag">Core Term</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">A potential occurrence that can damage or disrupt operations. Sources: Natural (floods), Unintentional (human error), Intentional (attackers).</div>
+    <div class="ccard-ar">التهديد: حدث محتمل قد يُلحق ضرراً بالمؤسسة. مصادره: طبيعية (فيضانات)، غير مقصودة (أخطاء بشرية)، مقصودة (مهاجمون).</div>
+    <div class="tags-row"><span class="tag">Natural</span><span class="tag">Unintentional</span><span class="tag">Intentional</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,51,102,0.1)">🔓</div>
+    <div><div class="ccard-title">Vulnerability</div><div class="ccard-tag">Core Term</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">A weakness in a system's design or implementation that can be exploited. 5 causes: Hardware/software misconfiguration, Poor network design, Technology weaknesses, End-user carelessness, Intentional end-user acts.</div>
+    <div class="ccard-ar">الثغرة: نقطة ضعف في النظام يمكن استغلالها. 5 أسباب: إعداد خاطئ، تصميم شبكة سيء، ضعف تقني، إهمال المستخدم، أفعال متعمدة.</div>
+    <div class="tags-row"><span class="tag">Misconfiguration</span><span class="tag">Design Flaw</span><span class="tag">Human Error</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,200,0,0.1)">📐</div>
+    <div><div class="ccard-title">Risk Formula</div><div class="ccard-tag">Key Formula</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en"><strong>Risk = Asset + Threat + Vulnerability</strong>. If threats exist but no vulnerability, risk is minimal. If vulnerability exists but no threat, risk is also minimal.</div>
+    <div class="ccard-ar">معادلة الخطر = الأصل + التهديد + الثغرة. لو في تهديد بدون ثغرة = خطر قليل. لو في ثغرة بدون تهديد = خطر قليل أيضاً.</div>
+    <div class="tags-row"><span class="tag">Risk = A + T + V</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">💥</div>
+    <div><div class="ccard-title">Attack Formula</div><div class="ccard-tag">Key Formula</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en"><strong>Attack = Motive (Goal) + Method + Vulnerability</strong>. An attack is any action to breach security by exploiting vulnerabilities.</div>
+    <div class="ccard-ar">معادلة الهجوم = الدافع + الأسلوب + الثغرة. الهجوم: أي فعل يهدف لاختراق أمن نظام باستغلال ثغراته.</div>
+    <div class="tags-row"><span class="tag">Motive</span><span class="tag">Method</span><span class="tag">Vulnerability</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(127,255,176,0.1)">🥷</div>
+    <div><div class="ccard-title">Threat Actors</div><div class="ccard-tag">Who Attacks</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Script Kiddies, Hacktivists, Cyber Terrorists, Suicide Hackers, State-Sponsored Hackers, Organized Hackers, Industrial Spies, Insider Threats.</div>
+    <div class="ccard-ar">أنواع المهاجمين: Script Kiddies (مبتدئون)، هاكتيفيست (أيديولوجيون)، إرهابيون، هاكرز حكوميون، جواسيس صناعيون، تهديدات داخلية.</div>
+    <div class="tags-row"><span class="tag">Internal</span><span class="tag">External</span><span class="tag">State-Sponsored</span></div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE 1 — CONCEPTS ══ -->
+
+<div id="p1" class="page">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="sec-sub">Full Reference</div>
+    <div class="sec-title">All Concepts</div>
+    <div class="sec-ar">جميع المفاهيم بالتفصيل — كل ما في المحاضرة</div>
+  </div>
+
+  <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">Foundational Terms</div><div class="sdiv-line"></div></div>
+  <div class="cards-grid">
+
+```
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">🎯</div>
+    <div><div class="ccard-title">Asset</div><div class="ccard-tag">Terminology</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Anything of value that must be protected. Tangible: databases, servers, network infrastructure, workstations, backups. Intangible: trade secrets, reputation, credentials, intellectual property.</div>
+    <div class="ccard-ar">الأصل = أي شيء ذو قيمة. ملموس: سيرفرات، قواعد بيانات، شبكات. غير ملموس: أسرار تجارية، سمعة، شهادات رقمية.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,107,53,0.1)">⚡</div>
+    <div><div class="ccard-title">Threat</div><div class="ccard-tag">Terminology</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">A potential occurrence causing damage. Natural threats: floods, earthquakes. Unintentional: human error. Intentional: malicious actors (attackers, insiders, cybercriminals).</div>
+    <div class="ccard-ar">التهديد = حدث محتمل يتسبب في ضرر. طبيعي: فيضانات وزلازل. غير مقصود: خطأ بشري. مقصود: مهاجمون وعصابات إلكترونية.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,51,102,0.1)">🔓</div>
+    <div><div class="ccard-title">Vulnerability</div><div class="ccard-tag">Terminology</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Weakness exploitable to compromise security. Often a loophole enabling bypass of authentication. Five main causes listed in slides.</div>
+    <div class="ccard-ar">الثغرة = ضعف في التصميم أو التنفيذ يمكن استغلاله لاختراق الأمان — غالباً ثغرة تتيح تجاوز المصادقة.</div>
+    <div class="tags-row"><span class="tag">1. Misconfiguration</span><span class="tag">2. Poor Design</span><span class="tag">3. Tech Weakness</span><span class="tag">4. User Carelessness</span><span class="tag">5. Intentional Acts</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,200,0,0.1)">⚖️</div>
+    <div><div class="ccard-title">Risk</div><div class="ccard-tag">Terminology</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en"><strong>Risk = Asset + Threat + Vulnerability</strong>. Potential loss when a threat exploits a vulnerability against an asset. No vulnerability = no risk. No threat = no risk.</div>
+    <div class="ccard-ar">الخطر = الأصل + التهديد + الثغرة. بدون ثغرة لا يوجد خطر حتى لو في تهديد. بدون تهديد لا يوجد خطر حتى لو في ثغرة.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(127,255,176,0.1)">💥</div>
+    <div><div class="ccard-title">Attack</div><div class="ccard-tag">Terminology</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en"><strong>Attack = Motive + Method + Vulnerability</strong>. Action performed to breach IT security. Involves obtaining, editing, removing, destroying, or revealing information without authorization.</div>
+    <div class="ccard-ar">الهجوم = الدافع + الأسلوب + الثغرة. فعل يهدف لاختراق أمن نظام معلومات — سرقة أو تعديل أو تدمير المعلومات بدون صلاحية.</div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">Technological Vulnerabilities</div><div class="sdiv-line"></div></div>
+  <div class="cards-grid">
+
+```
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">🌐</div>
+    <div><div class="ccard-title">TCP/IP Protocol Vulnerabilities</div><div class="ccard-tag">Tech Vulnerability</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">HTTP, FTP, ICMP, SNMP, and SMTP are inherently insecure protocols. Attackers detect loopholes in these protocols.</div>
+    <div class="ccard-ar">بروتوكولات HTTP, FTP, ICMP, SNMP, SMTP غير آمنة بطبيعتها — المهاجمون يستغلون ثغراتها للتسلل.</div>
+    <div class="tags-row"><span class="tag">HTTP</span><span class="tag">FTP</span><span class="tag">ICMP</span><span class="tag">SMTP</span><span class="tag">SNMP</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,107,53,0.1)">💻</div>
+    <div><div class="ccard-title">OS Vulnerabilities</div><div class="ccard-tag">Tech Vulnerability</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">An OS can be vulnerable because it is inherently insecure OR it is not patched with latest updates. Old browsers are more prone to distributed attacks.</div>
+    <div class="ccard-ar">نظام التشغيل قد يكون غير آمن بطبيعته أو لم يُحدَّث. المتصفحات القديمة أكثر عرضة للهجمات الموزعة.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,51,102,0.1)">🔧</div>
+    <div><div class="ccard-title">Network Device Vulnerabilities</div><div class="ccard-tag">Tech Vulnerability</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Routers, firewalls, and switches can be vulnerable due to: lack of password protection, lack of authentication, insecure routing protocols, firewall vulnerabilities.</div>
+    <div class="ccard-ar">أجهزة الشبكة (راوترات، جدران نارية، سويتشات) تكون هشة بسبب: غياب كلمة مرور، غياب المصادقة، بروتوكولات توجيه غير آمنة.</div>
+    <div class="tags-row"><span class="tag">No Password</span><span class="tag">No Auth</span><span class="tag">Insecure Routing</span></div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">Configuration Vulnerabilities</div><div class="sdiv-line"></div></div>
+  <div class="cards-grid">
+
+```
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,200,0,0.1)">👤</div>
+    <div><div class="ccard-title">User Account Vulnerabilities</div><div class="ccard-tag">Config Vulnerability</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Originate from insecure transmission of user credentials (usernames and passwords) over the network.</div>
+    <div class="ccard-ar">تنشأ من إرسال بيانات الاعتماد (اسم المستخدم وكلمة المرور) عبر الشبكة بشكل غير آمن.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">🔑</div>
+    <div><div class="ccard-title">Default Password &amp; Settings</div><div class="ccard-tag">Config Vulnerability</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Leaving network devices with their default passwords and settings unchanged creates easily exploitable vulnerabilities.</div>
+    <div class="ccard-ar">ترك الأجهزة بكلمات المرور وإعدادات المصنع الافتراضية يخلق ثغرة سهلة الاستغلال.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,107,53,0.1)">⚙️</div>
+    <div><div class="ccard-title">Internet Service Misconfiguration</div><div class="ccard-tag">Config Vulnerability</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Misconfiguring IIS, Apache, FTP, Terminal services, or enabling JavaScript insecurely creates serious security risks.</div>
+    <div class="ccard-ar">الإعداد الخاطئ لـ IIS أو Apache أو FTP أو تمكين JavaScript بشكل غير آمن يخلق ثغرات خطيرة.</div>
+    <div class="tags-row"><span class="tag">IIS</span><span class="tag">Apache</span><span class="tag">FTP</span></div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">Threat Actors</div><div class="sdiv-line"></div></div>
+  <div class="cards-grid">
+
+```
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,200,0,0.1)">👶</div>
+    <div><div class="ccard-title">Script Kiddies</div><div class="ccard-tag">Threat Actor</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Unskilled individuals who use prebuilt scripts/tools developed by others. They emulate skilled hackers but lack deep technical knowledge. Motivation: often curiosity (unstructured threats).</div>
+    <div class="ccard-ar">مبتدئون يستخدمون أدوات جاهزة صنعها غيرهم — يقلدون الهاكرز الحقيقيين لكن بدون معرفة تقنية عميقة. دافعهم: الفضول غالباً.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">✊</div>
+    <div><div class="ccard-title">Hacktivists</div><div class="ccard-tag">Threat Actor</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Use hacking to promote political/social agendas. Motivation: ideology and protest, NOT financial gain. Actions: website defacement, DDoS, data leaks to embarrass organizations.</div>
+    <div class="ccard-ar">يستخدمون الاختراق لتعزيز قضايا سياسية أو اجتماعية. دافعهم الأيديولوجيا وليس المال. يُشوّهون المواقع ويشنّون DDoS.</div>
+    <div class="tags-row"><span class="tag">Defacement</span><span class="tag">DDoS</span><span class="tag">Data Leaks</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,51,102,0.1)">💣</div>
+    <div><div class="ccard-title">Cyber Terrorists / Criminals</div><div class="ccard-tag">Threat Actor</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Skilled in phishing, ransomware, and other tools. Motivated by ideology or monetary gain. Can cause large-scale network disruption.</div>
+    <div class="ccard-ar">متخصصون في التصيد الاحتيالي والفدية. دافعهم: أيديولوجي أو مادي. يمكنهم تعطيل شبكات بالكامل على نطاق واسع.</div>
+    <div class="tags-row"><span class="tag">Ransomware</span><span class="tag">Phishing</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,107,53,0.1)">🏛️</div>
+    <div><div class="ccard-title">State-Sponsored Hackers</div><div class="ccard-tag">Threat Actor</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Government-directed operatives focused on espionage and disruption. Well-resourced, infiltrate large organizations to steal mission-critical information.</div>
+    <div class="ccard-ar">عملاء تديرهم حكومات — هدفهم التجسس وسرقة المعلومات الحساسة. ممولون جيداً ويستطيعون اختراق منظمات ضخمة.</div>
+    <div class="tags-row"><span class="tag">APT</span><span class="tag">Espionage</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(127,255,176,0.1)">🕵️</div>
+    <div><div class="ccard-title">Insider Threats</div><div class="ccard-tag">Threat Actor</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Disgruntled or terminated employees who intentionally leak/sell data for money or revenge. Also includes undertrained staff who fall for social engineering.</div>
+    <div class="ccard-ar">موظفون ساخطون أو مفصولون يسرّبون أو يبيعون البيانات انتقاماً أو طمعاً. يشمل أيضاً الموظفين غير المدرّبين الذين ينخدعون بالهندسة الاجتماعية.</div>
+    <div class="tags-row"><span class="tag">Internal</span><span class="tag">Revenge</span><span class="tag">Negligence</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">🏭</div>
+    <div><div class="ccard-title">Industrial Spies</div><div class="ccard-tag">Threat Actor</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Hired by competitors to steal commercial info: strategies, financial records, trade secrets. Goal: competitive advantage.</div>
+    <div class="ccard-ar">مُوَظَّفون من قِبَل منافسين لسرقة معلومات تجارية: استراتيجيات، سجلات مالية، أسرار. الهدف: الميزة التنافسية.</div>
+    <div class="tags-row"><span class="tag">Corporate Espionage</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,51,102,0.1)">💀</div>
+    <div><div class="ccard-title">Suicide Hackers</div><div class="ccard-tag">Threat Actor</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Determined to damage critical infrastructure for a cause. Undeterred by legal consequences. May carry out high-impact attacks at any cost.</div>
+    <div class="ccard-ar">مصممون على تدمير البنية التحتية الحيوية لقضية ما — لا يخشون العواقب القانونية ومستعدون لتنفيذ هجمات مدمرة بأي ثمن.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,200,0,0.1)">💰</div>
+    <div><div class="ccard-title">Organized Hackers</div><div class="ccard-tag">Threat Actor</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Professional cybercriminals pursuing profit. Target: financial data, payment card info, PII, credentials. Operate within criminal ecosystems.</div>
+    <div class="ccard-ar">مجرمو إنترنت محترفون يسعون للربح — يستهدفون البيانات المالية وبطاقات الائتمان والمعلومات الشخصية. يعملون ضمن منظومات إجرامية.</div>
+    <div class="tags-row"><span class="tag">Financial Data</span><span class="tag">PII</span><span class="tag">Credentials</span></div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">Network-Level Attacks</div><div class="sdiv-line"></div></div>
+  <div class="cards-grid">
+
+```
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">🔍</div>
+    <div><div class="ccard-title">Reconnaissance Attack</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Attackers gather all possible information about the target: network info, system info, organizational info. Types: Active (port scans, traceroute) and Passive (sniffing). Techniques: packet sniffing, port scanning, ping sweeping, DNS footprinting, social engineering.</div>
+    <div class="ccard-ar">المهاجم يجمع كل المعلومات الممكنة عن الهدف. نوعان: نشط (مسح المنافذ) وسلبي (التنصت). الهدف: التحضير للهجوم الفعلي.</div>
+    <div class="tags-row"><span class="tag">Active</span><span class="tag">Passive</span><span class="tag">Port Scanning</span><span class="tag">DNS Footprinting</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,107,53,0.1)">👂</div>
+    <div><div class="ccard-title">Network Sniffing</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Capturing, decoding, inspecting packets on a TCP/IP network. Purpose: steal user IDs, passwords, credit card numbers. Classified as "passive" attack — silent/invisible. Three types: Internal, External, Wireless sniffing.</div>
+    <div class="ccard-ar">التقاط وتحليل الحزم المارة في الشبكة. هدفه: سرقة كلمات المرور وأرقام البطاقات. يُعدّ هجوماً سلبياً (صامتاً) لذا صعب الكشف.</div>
+    <div class="tags-row"><span class="tag">Internal</span><span class="tag">External</span><span class="tag">Wireless</span><span class="tag">Passive</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,51,102,0.1)">🕴️</div>
+    <div><div class="ccard-title">Man-in-the-Middle (MITM)</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Attacker deploys a station between client and server to intercept messages. Splits the TCP connection into two: client-to-attacker and attacker-to-server. Can read, modify, and insert fraudulent data.</div>
+    <div class="ccard-ar">المهاجم يضع نفسه بين العميل والسيرفر لاعتراض الرسائل. يقسم اتصال TCP لاتصالين — يستطيع قراءة وتعديل وإدراج بيانات مزيفة.</div>
+    <div class="tags-row"><span class="tag">TCP Split</span><span class="tag">Intercept</span><span class="tag">Modify</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,200,0,0.1)">🔐</div>
+    <div><div class="ccard-title">Password Attack</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Exploiting weak passwords to gain access. Common weak passwords: "admin", "password", "qwerty". Techniques: brute-force, social engineering, spoofing, phishing, keylogging, sniffing.</div>
+    <div class="ccard-ar">استغلال كلمات المرور الضعيفة. الأكثر شيوعاً: "admin", "password". تقنيات: القوة العمياء، التصيد، التنصت، تسجيل ضغطات لوحة المفاتيح.</div>
+    <div class="tags-row"><span class="tag">Brute-Force</span><span class="tag">Keylogging</span><span class="tag">Phishing</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(127,255,176,0.1)">⬆️</div>
+    <div><div class="ccard-title">Privilege Escalation</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Gain access with non-admin account then escalate to admin. Exploits design flaws, bugs, configuration errors. Two types: Vertical (user to admin) and Horizontal (user to another user).</div>
+    <div class="ccard-ar">دخول بحساب عادي ثم رفع الصلاحيات لمستوى المدير. نوعان: عمودي (مستخدم → مدير) وأفقي (مستخدم → مستخدم آخر).</div>
+    <div class="tags-row"><span class="tag">Vertical</span><span class="tag">Horizontal</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">🌐</div>
+    <div><div class="ccard-title">DNS Poisoning</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Unauthorized manipulation of IP addresses in the DNS cache. Corrupted DNS redirects users to malicious websites. Example: typing google.com redirects to goggle.com (fake).</div>
+    <div class="ccard-ar">التلاعب غير المصرّح في سجلات DNS — يعيد توجيه المستخدم لمواقع خبيثة. مثال: تكتب google.com فتُحوَّل لـ goggle.com المزيف.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,107,53,0.1)">🔀</div>
+    <div><div class="ccard-title">ARP Poisoning</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">ARP maps IP addresses to physical MAC addresses. ARP spoofing sends forged ARP entries to the target's ARP cache, allowing the attacker to intercept network traffic.</div>
+    <div class="ccard-ar">ARP يربط IP بعنوان MAC. في الهجوم: يُرسل المهاجم إدخالات ARP مزيفة لجهاز الضحية فيعترض حركة مروره كلها.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,51,102,0.1)">🍽️</div>
+    <div><div class="ccard-title">DHCP Starvation</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Inundating DHCP server with fake requests to exhaust all available IP addresses. Results in DoS — new clients cannot obtain IPs and cannot connect to the network.</div>
+    <div class="ccard-ar">إغراق سيرفر DHCP بطلبات مزيفة حتى ينفد مخزون عناوين IP — نتيجة: هجوم حرمان من الخدمة، لأن العملاء الجدد لا يحصلون على IP.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,200,0,0.1)">🎭</div>
+    <div><div class="ccard-title">DHCP Spoofing</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Attacker places a rogue DHCP server between client and real DHCP server. Intercepts requests and replies with fake IP settings: wrong gateway, wrong DNS → attacker becomes the gateway.</div>
+    <div class="ccard-ar">المهاجم ينصب سيرفر DHCP مزيف يعترض الطلبات ويردّ بإعدادات IP خاطئة — المهاجم يصبح بوابة الشبكة ويتحكم في كل المرور.</div>
+    <div class="tags-row"><span class="tag">Rogue Server</span><span class="tag">Wrong Gateway</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(127,255,176,0.1)">🃏</div>
+    <div><div class="ccard-title">MAC Spoofing</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Sniffing a network for active MAC addresses and reusing one of them. Attacker replicates a legitimate user's MAC to receive all traffic intended for that user.</div>
+    <div class="ccard-ar">يشمّ المهاجم عناوين MAC النشطة ويعيد استخدام إحداها لانتحال هوية مستخدم شرعي — يستقبل كل حركة مروره.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,51,102,0.1)">🌊</div>
+    <div><div class="ccard-title">DoS Attack</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Sends large amount of traffic to exhaust victim's connection resources. OS-specific types: TCP SYN Flooding, UDP Flooding, ICMP Smurf Flooding, Intermittent Flooding.</div>
+    <div class="ccard-ar">إغراق الشبكة بحركة مرور ضخمة لاستنزاف موارد الضحية. أنواع: TCP SYN Flooding, UDP Flooding, ICMP Smurf, إغراق متقطع.</div>
+    <div class="tags-row"><span class="tag">TCP SYN</span><span class="tag">UDP Flood</span><span class="tag">ICMP Smurf</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,107,53,0.1)">🤖</div>
+    <div><div class="ccard-title">DDoS Attack</div><div class="ccard-tag">Network Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Multiple compromised systems (botnets/zombies) attacking a single target. Two types: Network-centric (consumes bandwidth) and Application-centric (inundates with packets).</div>
+    <div class="ccard-ar">شبكة من الأجهزة المخترقة (botnets) تهاجم هدفاً واحداً. نوعان: مركزي على الشبكة (يستهلك النطاق الترددي) ومركزي على التطبيق.</div>
+    <div class="tags-row"><span class="tag">Botnet</span><span class="tag">Zombies</span><span class="tag">Network-centric</span><span class="tag">App-centric</span></div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">Malware &amp; Advanced Threats</div><div class="sdiv-line"></div></div>
+  <div class="cards-grid">
+
+```
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,51,102,0.1)">🦠</div>
+    <div><div class="ccard-title">Malware Types</div><div class="ccard-tag">Malware Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Virus: hides in legitimate software. Trojan: looks legitimate but has hidden harmful code. Spyware: extracts user info. Rootkit: conceals activities from OS. Adware: tracks browsing. Backdoor: bypasses authentication.</div>
+    <div class="ccard-ar">فيروس: يختبئ في برنامج شرعي. تروجان: يبدو شرعياً لكنه خبيث. Spyware: يسرق معلومات. Rootkit: يخفي نشاطه. Adware: يتتبع التصفح. Backdoor: يتجاوز المصادقة.</div>
+    <div class="tags-row"><span class="tag">Virus</span><span class="tag">Trojan</span><span class="tag">Spyware</span><span class="tag">Rootkit</span><span class="tag">Adware</span><span class="tag">Backdoor</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">🕵️</div>
+    <div><div class="ccard-title">APT — Advanced Persistent Threat</div><div class="ccard-tag">Advanced Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Attacker gains unauthorized access and remains UNDETECTED for a long time. Main objective: obtain sensitive information (NOT sabotage). Steals: classified docs, credentials, financial data, business strategies.</div>
+    <div class="ccard-ar">المهاجم يخترق الشبكة ويبقى مختبئاً لفترة طويلة. الهدف الأساسي: سرقة المعلومات الحساسة وليس التخريب. يسرق: وثائق سرية، اعتمادات، بيانات مالية.</div>
+    <div class="tags-row"><span class="tag">Long-term</span><span class="tag">Undetected</span><span class="tag">Info Theft</span></div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">Application-Level Attacks</div><div class="sdiv-line"></div></div>
+  <div class="cards-grid">
+
+```
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,200,0,0.1)">💉</div>
+    <div><div class="ccard-title">SQL Injection</div><div class="ccard-tag">App Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Uses malicious SQL queries to directly manipulate databases. Works by exploiting dynamic SQL statements based on user input. Can be executed from address bar, application fields, queries.</div>
+    <div class="ccard-ar">حقن استعلامات SQL خبيثة للتلاعب بقاعدة البيانات مباشرةً — يعمل عبر خانات الإدخال أو شريط العنوان في المتصفح.</div>
+    <div class="tags-row"><span class="tag">Database</span><span class="tag">Input Fields</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(0,200,255,0.1)">📝</div>
+    <div><div class="ccard-title">XSS — Cross-Site Scripting</div><div class="ccard-tag">App Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Exploits vulnerabilities in dynamically generated web pages. Attackers inject malicious JavaScript/VBScript/HTML into pages viewed by other users. Occurs when invalidated input is included in dynamic content.</div>
+    <div class="ccard-ar">حقن كود خبيث (JavaScript/HTML) في صفحات ويب ديناميكية يراها مستخدمون آخرون — يستغل غياب التحقق من المدخلات.</div>
+    <div class="tags-row"><span class="tag">JavaScript</span><span class="tag">Dynamic Pages</span><span class="tag">Injection</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,107,53,0.1)">🔄</div>
+    <div><div class="ccard-title">CSRF — Cross-Site Request Forgery</div><div class="ccard-tag">App Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Forces unsuspecting user's browser to send malicious requests. User has active session with trusted site, visits malicious site, which injects HTTP requests into that session.</div>
+    <div class="ccard-ar">يجبر متصفح الضحية على إرسال طلبات خبيثة. المستخدم مسجّل في موقع موثوق فيزور موقعاً خبيثاً يُرسل طلبات HTTP نيابةً عنه.</div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(127,255,176,0.1)">🔑</div>
+    <div><div class="ccard-title">Session Hijacking</div><div class="ccard-tag">App Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Attacker takes over a valid TCP communication session. Steals a valid session ID to authenticate with the server. Can perform identity theft, information theft, and fraud.</div>
+    <div class="ccard-ar">المهاجم يسرق معرّف جلسة TCP نشطة ويستخدمه للمصادقة مع السيرفر — يُمكّنه من سرقة الهوية والمعلومات والاحتيال.</div>
+    <div class="tags-row"><span class="tag">Session ID</span><span class="tag">TCP Takeover</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,200,0,0.1)">🗂️</div>
+    <div><div class="ccard-title">Directory Traversal</div><div class="ccard-tag">App Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Allows access to restricted directories outside the web server's root. Uses "../" sequences. Example: http://example.com/../../../../etc/passwd</div>
+    <div class="ccard-ar">الوصول لمجلدات خارج مسار الويب الجذري باستخدام تسلسل "../". مثال: http://example.com/../../../../etc/passwd</div>
+    <div class="tags-row"><span class="tag">../</span><span class="tag">Root Escape</span></div>
+  </div>
+</div>
+
+<div class="ccard">
+  <div class="ccard-head">
+    <div class="ccard-ico" style="background:rgba(255,51,102,0.1)">🔧</div>
+    <div><div class="ccard-title">Parameter Tampering</div><div class="ccard-tag">App Attack</div></div>
+  </div>
+  <div class="ccard-body">
+    <div class="ccard-en">Manipulation of parameters exchanged between client and server. Modifies: credentials, permissions, prices, product quantities. Can lead to XSS and SQL injection.</div>
+    <div class="ccard-ar">التلاعب بالمعاملات المتبادلة بين العميل والسيرفر — تغيير: الصلاحيات، الأسعار، الكميات. قد يُفضي إلى XSS أو SQL injection.</div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE 2 — CHEATSHEET ══ -->
+
+<div id="p2" class="page">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="sec-sub">Quick Reference</div>
+    <div class="sec-title">Cheatsheet</div>
+    <div class="sec-ar">مرجع سريع لكل المصطلحات — راجعه قبل الاختبار مباشرةً</div>
+  </div>
+  <div class="cheat-grid" id="cheatGrid"></div>
+</div>
+</div>
+
+<!-- ══ PAGE 3 — EXAM ══ -->
+
+<div id="p3" class="page">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="sec-sub">Practice Exam</div>
+    <div class="sec-title">Full Exam Simulation</div>
+    <div class="sec-ar">60 سؤال شامل — اختيار من متعدد وصح/خطأ — بالإنجليزي</div>
+  </div>
+
+  <div class="tip-box">
+    💡 <strong>تلميح:</strong> اضغط على إجابتك وستظهر لك التغذية الراجعة فوراً مع الشرح بالعربي. اضغط <strong>Check All</strong> في النهاية لرؤية نتيجتك الكاملة.
+  </div>
+
+  <div class="exam-hdr">
+    <div>
+      <div class="exam-title"><span class="pulse"></span>Network Security — Introduction</div>
+      <div class="exam-desc">60 سؤال — موزعة على جميع مواضيع المحاضرة</div>
+    </div>
+    <div class="emeta">
+      <div><span class="emeta-val" id="scoreDisp">—</span><span class="emeta-lbl">Score</span></div>
+      <div><span class="emeta-val" id="answDisp">0</span><span class="emeta-lbl">Answered</span></div>
+    </div>
+  </div>
+
+  <div class="btns-row">
+    <button class="btn btn-p" onclick="checkAll()">Check All Answers</button>
+    <button class="btn btn-s" onclick="shuffleExam()">🔀 Shuffle &amp; Restart</button>
+    <button class="btn btn-s" onclick="resetExam()">↺ Reset Order</button>
+  </div>
+  <div id="shuffleNotice" style="display:none;margin-bottom:1rem;padding:0.6rem 1rem;background:rgba(127,255,176,0.07);border:1px solid rgba(127,255,176,0.2);border-radius:7px;font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--acc3);letter-spacing:1px;">
+    🔀 SHUFFLED — Questions &amp; options are randomized!
+  </div>
+
+  <div class="prog-wrap"><div class="prog-fill" id="progBar" style="width:0%"></div></div>
+
+  <div class="score-panel" id="scorePanel">
+    <div class="score-inner">
+      <div class="score-ring">
+        <div class="score-pct" id="finPct">0%</div>
+        <div class="score-grade" id="finGrade">—</div>
+      </div>
+      <div class="score-rows">
+        <div class="score-row"><span>Correct</span><span class="ok" id="finC">—</span></div>
+        <div class="score-row"><span>Wrong</span><span class="er" id="finW">—</span></div>
+        <div class="score-row"><span>Total</span><span id="finT">60</span></div>
+      </div>
+    </div>
+    <div class="score-msg" id="scoreMsg"></div>
+  </div>
+
+  <div id="qContainer"></div>
+</div>
+</div>
+
+<!-- ══ PAGE 4 — HARD MODE ══ -->
+
+<div id="p4" class="page">
+<div class="wrap">
+  <div class="hard-badge">🔥 Hard Mode — Advanced Level</div>
+  <h2 class="hero-h1" style="font-size:clamp(1.6rem,4vw,3rem);margin-bottom:0.4rem;">Hard Mode<br><span style="color:#ff4488;">Exam</span></h2>
+  <p class="hero-ar" style="margin-bottom:1.5rem;">أسئلة تعتمد على الفهم والتحليل والمقارنة — مو بس الحفظ. فكّر قبل ما تجاوب!</p>
+
+  <div class="hard-warning">
+    ⚠️ <strong>تحذير:</strong> هذه الأسئلة تختلف عن الاختبار العادي — تحتاج تفهم المفهوم وتطبّقه، مش تحفظه. بعض الأسئلة فيها سيناريوهات حقيقية أو مقارنات بين مفاهيم متشابهة.
+  </div>
+
+  <div class="hstat-row">
+    <div class="hstat"><span class="hstat-n">40</span><div class="hstat-l">Questions</div></div>
+    <div class="hstat"><span class="hstat-n">24</span><div class="hstat-l">MCQ</div></div>
+    <div class="hstat"><span class="hstat-n">16</span><div class="hstat-l">True / False</div></div>
+    <div class="hstat"><span class="hstat-n">🔥</span><div class="hstat-l">Difficulty</div></div>
+  </div>
+
+  <div class="exam-hdr" style="border-color:rgba(255,68,136,0.3);">
+    <div>
+      <div class="exam-title" style="color:#ff4488;"><span class="pulse" style="background:#ff4488;"></span>Hard Mode — Understanding &amp; Analysis</div>
+      <div class="exam-desc">40 سؤال تحليلي — الأسئلة تتخلخل تلقائياً</div>
+    </div>
+    <div class="emeta">
+      <div><span class="emeta-val" id="hScoreDisp" style="color:#ff4488;">—</span><span class="emeta-lbl">Score</span></div>
+      <div><span class="emeta-val" id="hAnswDisp" style="color:#ff4488;">0</span><span class="emeta-lbl">Answered</span></div>
+    </div>
+  </div>
+
+  <div class="btns-row">
+    <button class="btn" style="background:#ff4488;color:#fff;font-weight:700;" onclick="hCheckAll()">Check All Answers</button>
+    <button class="btn btn-s" style="color:#ff4488;border-color:#ff4488;" onclick="hShuffleExam()">🔀 Shuffle &amp; Restart</button>
+    <button class="btn btn-s" style="color:#ff4488;border-color:#ff4488;" onclick="hResetExam()">↺ Reset</button>
+  </div>
+
+  <div id="hShuffleNotice" style="display:block;margin-bottom:1rem;padding:0.6rem 1rem;background:rgba(255,68,136,0.07);border:1px solid rgba(255,68,136,0.2);border-radius:7px;font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:#ff4488;letter-spacing:1px;">
+    🔀 SHUFFLED — Questions randomized every time!
+  </div>
+
+  <div class="prog-wrap"><div class="prog-fill" id="hProgBar" style="width:0%;background:linear-gradient(90deg,#ff4488,#ff6b35);"></div></div>
+
+  <div class="score-panel" id="hScorePanel">
+    <div class="score-inner">
+      <div class="score-ring" style="border-color:#ff4488;">
+        <div class="score-pct" id="hFinPct" style="color:#ff4488;">0%</div>
+        <div class="score-grade" id="hFinGrade">—</div>
+      </div>
+      <div class="score-rows">
+        <div class="score-row"><span>Correct</span><span class="ok" id="hFinC">—</span></div>
+        <div class="score-row"><span>Wrong</span><span class="er" id="hFinW">—</span></div>
+        <div class="score-row"><span>Total</span><span id="hFinT">40</span></div>
+      </div>
+    </div>
+    <div class="score-msg" id="hScoreMsg"></div>
+  </div>
+
+  <div id="hContainer"></div>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// CHEAT DATA
+// ══════════════════════════════════════════
+var cheatData = [
+  {term:"Asset",def:"Anything of value (tangible or intangible) that must be protected from attackers.",ar:"أي شيء ذو قيمة يجب حمايته — ملموس: سيرفرات، أجهزة. غير ملموس: بيانات، سمعة."},
+  {term:"Threat",def:"A potential occurrence that can damage or disrupt an organization's operations.",ar:"حدث محتمل يمكن أن يضر بعمليات المؤسسة. مصادر: طبيعية، غير مقصودة، مقصودة."},
+  {term:"Vulnerability",def:"Weakness in design/implementation that can be exploited to compromise security.",ar:"ضعف في تصميم أو تنفيذ النظام يمكن استغلاله للاختراق."},
+  {term:"Risk",def:"Risk = Asset + Threat + Vulnerability. Potential loss when threat exploits vulnerability.",ar:"الخطر = الأصل + التهديد + الثغرة. بدون أحدهما يقل الخطر بشكل كبير."},
+  {term:"Attack",def:"Attack = Motive + Method + Vulnerability. Action performed to breach IT security.",ar:"الهجوم = الدافع + الأسلوب + الثغرة. فعل يهدف لاختراق أمن نظام المعلومات."},
+  {term:"Script Kiddies",def:"Unskilled individuals using prebuilt tools/scripts made by others. Motivation: curiosity.",ar:"مبتدئون يستخدمون أدوات جاهزة. دافعهم الفضول وليس الضرر المتعمد غالباً."},
+  {term:"Hacktivists",def:"Hack to promote political/social agendas. NOT primarily for financial gain.",ar:"يخترقون لتعزيز أجندات سياسية — الدافع أيديولوجي وليس مادياً."},
+  {term:"State-Sponsored Hackers",def:"Government-directed operatives focused on espionage, well-resourced.",ar:"عملاء حكوميون يستهدفون التجسس وسرقة معلومات حيوية — ممولون بشكل ممتاز."},
+  {term:"Insider Threats",def:"Disgruntled/terminated employees leaking data for money or revenge.",ar:"موظفون ساخطون يسرّبون بيانات انتقاماً أو طمعاً — خطرون لأنهم داخل الشبكة."},
+  {term:"Suicide Hackers",def:"Determined to damage critical infrastructure, undeterred by legal consequences.",ar:"يستهدفون البنية التحتية الحيوية ولا يهتمون بالعواقب القانونية."},
+  {term:"APT",def:"Advanced Persistent Threat: unauthorized access, remains undetected long-term to steal info.",ar:"تهديد متقدم ومستمر: يخترق ويبقى مختبئاً طويلاً لسرقة معلومات — لا للتخريب."},
+  {term:"Reconnaissance Attack",def:"Gathering all possible info about target: network info, system info, org info. Active or Passive.",ar:"جمع كل المعلومات الممكنة عن الهدف كتمهيد للهجوم. نوعان: نشط وسلبي."},
+  {term:"Active Reconnaissance",def:"Port scans, OS scans, traceroute — attacker sends packets to target.",ar:"استطلاع نشط: مسح المنافذ وأنظمة التشغيل — المهاجم يرسل حزم للهدف."},
+  {term:"Passive Reconnaissance",def:"Gathering info from network traffic passively by sniffing — no direct contact.",ar:"استطلاع سلبي: جمع المعلومات بالتنصت على حركة المرور دون التفاعل مع الهدف."},
+  {term:"Network Sniffing",def:"Capturing/decoding packets on TCP/IP network. Passive attack, silent/invisible. 3 types: Internal, External, Wireless.",ar:"التقاط وتحليل الحزم في شبكة TCP/IP. هجوم سلبي صامت وصعب الكشف. 3 أنواع: داخلي، خارجي، لاسلكي."},
+  {term:"MITM Attack",def:"Attacker interposes between client and server. Splits TCP into 2 connections to intercept, read, modify traffic.",ar:"الرجل في المنتصف: يضع نفسه بين العميل والسيرفر ليعترض ويعدل البيانات المتبادلة."},
+  {term:"Password Attack",def:"Cracking weak passwords using brute-force, social engineering, phishing, keylogging, sniffing.",ar:"كسر كلمات المرور الضعيفة. أدوات: القوة العمياء، التصيد الاحتيالي، تسجيل المفاتيح."},
+  {term:"Privilege Escalation",def:"Gain non-admin access then escalate. Vertical: user→admin. Horizontal: user→another user.",ar:"رفع الصلاحيات: تبدأ بحساب عادي ثم ترتفع. عمودي: مستخدم→مدير. أفقي: مستخدم→مستخدم آخر."},
+  {term:"DNS Poisoning",def:"Unauthorized manipulation of DNS cache to redirect users to malicious websites.",ar:"تلاعب غير مصرّح في سجلات DNS يُعيد توجيه المستخدمين لمواقع خبيثة."},
+  {term:"ARP Poisoning",def:"Sends forged ARP entries to target's ARP cache. ARP maps IP to MAC address.",ar:"إرسال إدخالات ARP مزيفة لجهاز الضحية — ARP يربط IP بعنوان MAC المادي."},
+  {term:"DHCP Starvation",def:"Floods DHCP server with fake requests to exhaust all IP addresses — results in DoS.",ar:"إغراق سيرفر DHCP بطلبات مزيفة حتى ينفد مخزون IP — ينتج عنه هجوم حرمان من الخدمة."},
+  {term:"DHCP Spoofing",def:"Rogue DHCP server replies with wrong gateway/DNS — attacker becomes the gateway.",ar:"سيرفر DHCP مزيف يرد بعنوان بوابة وDNS خاطئين — المهاجم يصبح بوابة الشبكة."},
+  {term:"MAC Spoofing",def:"Replicates legitimate user's MAC address to intercept all their traffic.",ar:"انتحال عنوان MAC مستخدم شرعي لاستقبال كل حركة مروره."},
+  {term:"DoS",def:"Floods target with traffic to exhaust resources. Types: TCP SYN, UDP, ICMP Smurf, Intermittent flooding.",ar:"إغراق الهدف بحركة مرور ضخمة لاستنزاف موارده. أنواع: TCP SYN، UDP، ICMP Smurf."},
+  {term:"DDoS",def:"Multiple compromised systems (botnets) attacking single target. Network-centric or Application-centric.",ar:"أجهزة مخترقة متعددة (botnets) تهاجم هدفاً واحداً. نوعان: مركزي على الشبكة أو التطبيق."},
+  {term:"Trojan",def:"Appears legitimate but contains hidden harmful code — users install it unknowingly.",ar:"يبدو شرعياً لكنه يحتوي على كود خبيث مخفي — المستخدم يثبّته ظناً أنه برنامج آمن."},
+  {term:"Rootkit",def:"Conceals certain activities from detection by the operating system.",ar:"يخفي نشاطه وأنشطة الهاكر عن نظام التشغيل — صعب الكشف جداً."},
+  {term:"Backdoor",def:"Enables attackers to bypass authentication checks without password.",ar:"يتيح للمهاجمين تجاوز نظام المصادقة والدخول بدون كلمة مرور."},
+  {term:"SQL Injection",def:"Malicious SQL queries to manipulate databases. Works via input fields, address bar.",ar:"حقن استعلامات SQL خبيثة للتلاعب بقاعدة البيانات عبر خانات الإدخال."},
+  {term:"XSS",def:"Injects malicious scripts into web pages viewed by other users. Exploits invalid input.",ar:"حقن كود خبيث في صفحات ويب يراها مستخدمون آخرون — يستغل غياب التحقق من المدخلات."},
+  {term:"CSRF",def:"Forces user's browser to send malicious requests using their active authenticated session.",ar:"يجبر متصفح المستخدم على إرسال طلبات خبيثة باستخدام جلسته النشطة مع موقع موثوق."},
+  {term:"Session Hijacking",def:"Takes over valid TCP session by stealing session ID to authenticate with server.",ar:"سرقة معرّف جلسة TCP نشطة والمصادقة بها مع السيرفر — انتحال هوية المستخدم الشرعي."},
+  {term:"Directory Traversal",def:"Uses ../ sequences to access files outside web server root directory.",ar:"استخدام '../' للوصول لملفات خارج المسار الجذري لخادم الويب."},
+  {term:"Parameter Tampering",def:"Manipulates parameters exchanged between client/server to modify credentials, prices, etc.",ar:"التلاعب بالمعاملات بين العميل والسيرفر لتغيير الصلاحيات أو الأسعار أو الكميات."},
+  {term:"Structured Threats",def:"Organized, skilled attackers with targeted plans (APTs). Examples: DDoS, IP spoofing.",ar:"تهديدات منظمة من مهاجمين محترفين ذوي خطط مدروسة. أمثلة: APTs، DDoS موزع."},
+  {term:"Unstructured Threats",def:"Script kiddies/novices with limited skills. Motivation: curiosity. Easier to detect.",ar:"تهديدات من مبتدئين قليلي المهارة. أسهل في الكشف وعادةً دوافعها الفضول."},
+  {term:"TCP/IP Vuln",def:"HTTP, FTP, ICMP, SNMP, SMTP are inherently insecure protocols.",ar:"بروتوكولات TCP/IP الشائعة (HTTP، FTP، ICMP) غير آمنة بطبيعتها."},
+  {term:"Default Passwords",def:"Leaving default passwords/settings unchanged creates easily exploitable vulnerabilities.",ar:"الإبقاء على كلمات المرور وإعدادات المصنع الافتراضية يخلق ثغرات يسهل استغلالها."},
+  {term:"Risk Examples",def:"Disruption of business, loss of productivity, loss of privacy, theft of information, legal liability, reputation damage.",ar:"أمثلة على المخاطر: تعطل الأعمال، فقدان الإنتاجية، خسارة الخصوصية، سرقة المعلومات، مسؤولية قانونية."}
+];
+
+// ══════════════════════════════════════════
+// QUESTIONS DATA
+// ══════════════════════════════════════════
+var questions = [
+  // ── ASSETS & TERMS ──
+  {id:1,type:"mc",topic:"Core Terms",text:"Which of the following is an example of an INTANGIBLE asset?",options:["Servers and host systems","Databases","Customer trust and reputation","Network infrastructure"],correct:2,exp:"Intangible assets include: proprietary data, trade secrets, intellectual property, customer trust, credentials.",ar:"الأصول غير الملموسة تشمل: البيانات التجارية، الملكية الفكرية، ثقة العملاء، الشهادات الرقمية."},
+  {id:2,type:"tf",topic:"Core Terms",text:"Servers and databases are examples of intangible assets.",correct:false,exp:"FALSE. Servers and databases are TANGIBLE assets. Intangible assets include reputation, trade secrets, and credentials.",ar:"خطأ! السيرفرات وقواعد البيانات أصول ملموسة. غير الملموسة: السمعة، الأسرار التجارية، الشهادات."},
+  {id:3,type:"mc",topic:"Core Terms",text:"What is the correct formula for Risk?",options:["Risk = Threat × Vulnerability","Risk = Asset + Threat + Vulnerability","Risk = Attack + Motive","Risk = Threat + Method"],correct:1,exp:"Risk = Asset + Threat + Vulnerability. All three components must exist for significant risk.",ar:"الخطر = الأصل + التهديد + الثغرة. يجب وجود العناصر الثلاثة لوجود خطر حقيقي."},
+  {id:4,type:"tf",topic:"Core Terms",text:"If threats exist but there are no vulnerabilities, there is significant risk.",correct:false,exp:"FALSE. If threats exist but NO vulnerabilities, there is little or no risk. Both must be present.",ar:"خطأ! لو وُجد تهديد بدون ثغرة — الخطر يكون ضئيلاً أو معدوماً. يجب وجود كلاهما."},
+  {id:5,type:"mc",topic:"Core Terms",text:"According to the lecture, an Attack can be expressed as:",options:["Asset + Threat","Motive + Method + Vulnerability","Threat + Vulnerability","Risk + Method"],correct:1,exp:"Attack = Motive (Goal) + Method + Vulnerability. This formula was explicitly highlighted in the slides.",ar:"الهجوم = الدافع (الهدف) + الأسلوب + الثغرة. هذه المعادلة مُبرزة في المحاضرة."},
+  {id:6,type:"mc",topic:"Core Terms",text:"Which of the following is an example of an INTENTIONAL threat source?",options:["Flood","Human error","Accidental data loss","External attackers"],correct:3,exp:"Intentional threats come from malicious actors: external attackers, insiders, cybercriminals. Floods are natural; human error is unintentional.",ar:"التهديدات المقصودة تأتي من: مهاجمون خارجيون، موظفون داخليون، مجرمو إنترنت. الفيضانات طبيعية والخطأ البشري غير مقصود."},
+  {id:7,type:"tf",topic:"Core Terms",text:"Natural threats are one of the three main sources of threats alongside unintentional and intentional threats.",correct:true,exp:"TRUE. The three threat sources are: Natural (floods, earthquakes), Unintentional (human error), and Intentional (malicious actors).",ar:"صحيح! المصادر الثلاثة للتهديدات: طبيعية (فيضانات، زلازل)، غير مقصودة (خطأ بشري)، ومقصودة (مهاجمون)."},
+
+  // ── VULNERABILITIES ──
+  {id:8,type:"mc",topic:"Vulnerabilities",text:"Which of the following is NOT one of the 5 common causes of vulnerabilities?",options:["Hardware or software misconfiguration","Insecure or poor design of network","Strong encryption protocols","End-user carelessness"],correct:2,exp:"The 5 causes are: 1-Misconfiguration, 2-Poor network design, 3-Inherent technology weaknesses, 4-End-user carelessness, 5-Intentional end-user acts. Strong encryption is NOT a cause.",ar:"الأسباب الخمسة: إعداد خاطئ، تصميم سيء للشبكة، ضعف تقني، إهمال المستخدم، أفعال متعمدة. التشفير القوي ليس سبباً للثغرة!"},
+  {id:9,type:"tf",topic:"Vulnerabilities",text:"A vulnerability is a security loophole that enables an attacker to bypass user authentication.",correct:true,exp:"TRUE. A vulnerability is frequently a security loophole that enables an attacker to enter the system by bypassing user authentications.",ar:"صحيح! الثغرة غالباً تكون ثغرة أمنية تُمكّن المهاجم من الدخول عبر تجاوز نظام المصادقة."},
+  {id:10,type:"mc",topic:"Vulnerabilities",text:"Which protocols are mentioned as inherently insecure in TCP/IP Protocol Vulnerabilities?",options:["HTTPS, SSH, and TLS","HTTP, FTP, ICMP, SNMP, and SMTP","TCP, UDP, and IP","ARP, RARP, and DHCP"],correct:1,exp:"HTTP, FTP, ICMP, SNMP, and SMTP are listed as inherently insecure protocols in the lecture.",ar:"HTTP, FTP, ICMP, SNMP, SMTP ذُكرت في المحاضرة كبروتوكولات غير آمنة بطبيعتها."},
+  {id:11,type:"tf",topic:"Vulnerabilities",text:"Leaving default passwords unchanged on network devices is an example of a Technological vulnerability.",correct:false,exp:"FALSE. Leaving default passwords is a CONFIGURATION vulnerability, not a technological one.",ar:"خطأ! ترك كلمات المرور الافتراضية هو ثغرة إعداد (Configuration)، وليس ثغرة تقنية."},
+  {id:12,type:"mc",topic:"Vulnerabilities",text:"An operating system can be vulnerable because:",options:["It uses too much RAM","It is inherently insecure OR not patched with latest updates","It runs too many processes","It has a firewall"],correct:1,exp:"OS vulnerability has two main reasons: inherently insecure design, OR not updated with the latest patches.",ar:"نظام التشغيل يكون هشاً إما لأنه غير آمن بطبيعته أو لأنه لم يُحدَّث بالتحديثات الأمنية الأخيرة."},
+  {id:13,type:"mc",topic:"Vulnerabilities",text:"Which type of vulnerability arises from improper drafting and enforcement of security policies?",options:["Technological vulnerability","Configuration vulnerability","Security policy vulnerability","Network design vulnerability"],correct:2,exp:"Security Policy Vulnerabilities exist when there is improper drafting and enforcement of security policies. Examples: unwritten policies, lack of awareness, politics.",ar:"ثغرات سياسة الأمان تنشأ من الصياغة غير السليمة أو التطبيق غير المتسق لسياسات الأمان."},
+  {id:14,type:"tf",topic:"Vulnerabilities",text:"End-user carelessness, such as sharing login credentials, can lead to serious security vulnerabilities.",correct:true,exp:"TRUE. End-user carelessness significantly impacts security. Sharing credentials or connecting to unsecure networks can create serious vulnerabilities.",ar:"صحيح! إهمال المستخدم — كمشاركة بيانات الدخول أو الاتصال بشبكات غير آمنة — يُعدّ من أهم أسباب الثغرات."},
+
+  // ── THREAT ACTORS ──
+  {id:15,type:"mc",topic:"Threat Actors",text:"Which type of threat actor is motivated by ideology and protest, NOT primarily by financial gain?",options:["Organized Hackers","Script Kiddies","Hacktivists","Industrial Spies"],correct:2,exp:"Hacktivists use hacking to promote political or social agendas. Their motivation is ideology and protest, not financial gain.",ar:"الهاكتيفيست يستخدمون الاختراق لتعزيز أجندات سياسية أو اجتماعية — الدافع أيديولوجي وليس مادياً."},
+  {id:16,type:"tf",topic:"Threat Actors",text:"Script Kiddies are highly skilled attackers who develop their own sophisticated tools.",correct:false,exp:"FALSE. Script Kiddies are UNSKILLED individuals who use prebuilt scripts/tools developed by OTHERS. They lack deep technical knowledge.",ar:"خطأ! Script Kiddies هم أفراد غير ماهرين يستخدمون أدوات جاهزة صنعها غيرهم — يفتقرون للمعرفة التقنية العميقة."},
+  {id:17,type:"mc",topic:"Threat Actors",text:"State-Sponsored Hackers are primarily focused on:",options:["Financial profit from ransomware","Espionage and disruption of large organizations","Website defacement only","Crashing personal computers"],correct:1,exp:"State-Sponsored Hackers are government-directed, well-resourced, and focused on espionage and disruption — infiltrating large organizations to steal mission-critical information.",ar:"الهاكرز الحكوميون يركزون على التجسس وتعطيل المنظمات الكبيرة — يسرقون المعلومات الحيوية."},
+  {id:18,type:"tf",topic:"Threat Actors",text:"Suicide Hackers are deterred by legal consequences and will stop their attacks if threatened with prosecution.",correct:false,exp:"FALSE. Suicide Hackers are UNDETERRED by legal consequences. They are determined to cause damage regardless of the legal risk.",ar:"خطأ! Suicide Hackers لا يخشون العواقب القانونية — مصممون على إلحاق الضرر بأي ثمن."},
+  {id:19,type:"mc",topic:"Threat Actors",text:"An employee who was recently terminated leaks sensitive company data for revenge. This is an example of:",options:["Script Kiddie attack","State-Sponsored attack","Insider Threat","Industrial Spy"],correct:2,exp:"Insider Threats include disgruntled or terminated employees who intentionally leak or sell data for money or revenge.",ar:"التهديد الداخلي: موظف مفصول يسرّب بيانات انتقاماً — هذا نموذج كلاسيكي للـ Insider Threat."},
+  {id:20,type:"mc",topic:"Threat Actors",text:"Which threat actor classification includes BOTH organized skilled groups AND script kiddies?",options:["Internal threats only","External threats (structured and unstructured)","State-sponsored threats","Physical threats"],correct:1,exp:"External threats are classified as: Structured (organized, skilled, APTs) and Unstructured (script kiddies, novices with limited skills).",ar:"التهديدات الخارجية: منظمة (منهجية ومهارة عالية) وغير منظمة (مبتدئون ومهارة محدودة)."},
+  {id:21,type:"tf",topic:"Threat Actors",text:"Hacktivists typically engage in website defacement, DDoS attacks, and data leaks.",correct:true,exp:"TRUE. Hacktivists' typical actions include: website defacement, DDoS to disrupt services, and leaking data to embarrass organizations.",ar:"صحيح! أفعال الهاكتيفيست النموذجية: تشويه المواقع، DDoS، وتسريب البيانات لإحراج المنظمات."},
+  {id:22,type:"mc",topic:"Threat Actors",text:"Industrial Spies are primarily hired to:",options:["Disrupt government infrastructure","Steal commercial information for competitive advantage","Promote social causes","Conduct ransomware attacks for profit"],correct:1,exp:"Industrial Spies are hired by competitors to steal commercial info: strategies, financial records, trade secrets for competitive advantage.",ar:"الجواسيس الصناعيون يُوَظَّفون لسرقة المعلومات التجارية كالاستراتيجيات والأسرار التجارية لصالح المنافسين."},
+
+  // ── NETWORK ATTACKS ──
+  {id:23,type:"mc",topic:"Network Attacks",text:"In a Reconnaissance attack, which technique is used to locate open/live ports using ICMP requests?",options:["DNS footprinting","Port scanning","Ping sweeping","Social engineering"],correct:2,exp:"Ping sweeping locates open/live ports in a network through ICMP requests. A well-configured ACL can prevent it.",ar:"Ping sweeping يستخدم طلبات ICMP لتحديد المنافذ المفتوحة. قائمة التحكم بالوصول (ACL) المُعدَّة جيداً تمنعه."},
+  {id:24,type:"tf",topic:"Network Attacks",text:"Network Sniffing is generally considered an 'active' type of attack because it sends packets to the target.",correct:false,exp:"FALSE. Sniffing is a PASSIVE type of attack — the attacker is silent/invisible on the network, which makes it difficult to detect.",ar:"خطأ! التنصت (Sniffing) هجوم سلبي — المهاجم صامت وغير مرئي على الشبكة مما يجعله صعب الكشف."},
+  {id:25,type:"mc",topic:"Network Attacks",text:"In a Man-in-the-Middle attack, the attacker splits the TCP connection into:",options:["Three connections","One encrypted tunnel","Two connections: client-to-attacker and attacker-to-server","A parallel connection"],correct:2,exp:"MITM splits TCP into two connections: 1-Client-to-attacker, 2-Attacker-to-server. This allows reading, modifying, and inserting fraudulent data.",ar:"في هجوم الرجل في المنتصف، يُقسّم TCP لاتصالين: عميل→مهاجم، ومهاجم→سيرفر."},
+  {id:26,type:"tf",topic:"Network Attacks",text:"DNS Poisoning corrupts the DNS cache to redirect users to malicious websites.",correct:true,exp:"TRUE. DNS Poisoning is the unauthorized manipulation of IP addresses in the DNS cache, redirecting users to fake/malicious websites.",ar:"صحيح! تسميم DNS يتلاعب بسجلات DNS Cache بشكل غير مصرّح، فيعيد توجيه المستخدمين لمواقع خبيثة."},
+  {id:27,type:"mc",topic:"Network Attacks",text:"ARP (Address Resolution Protocol) is used for:",options:["Encrypting network traffic","Mapping IP addresses to physical MAC addresses","Assigning IP addresses dynamically","Resolving domain names to IP addresses"],correct:1,exp:"ARP maps IP addresses to physical machine (MAC) addresses recognized in the local network.",ar:"ARP يربط عناوين IP بعناوين MAC المادية المعروفة في الشبكة المحلية."},
+  {id:28,type:"mc",topic:"Network Attacks",text:"DHCP Starvation attack works by:",options:["Poisoning the DNS cache","Flooding the DHCP server with fake requests to exhaust all IP addresses","Intercepting TCP connections","Spoofing MAC addresses"],correct:1,exp:"DHCP Starvation inundates DHCP servers with fake requests, exhausting available IPs — new clients cannot get IP addresses (DoS).",ar:"هجوم إجهاد DHCP يُغرق السيرفر بطلبات مزيفة حتى ينفد مخزون IP — العملاء الجدد لا يستطيعون الاتصال."},
+  {id:29,type:"tf",topic:"Network Attacks",text:"In a DHCP Spoofing attack, the rogue server can assign a wrong default gateway, making the attacker the gateway.",correct:true,exp:"TRUE. A rogue DHCP server can send: Wrong Default Gateway (attacker is the gateway), Wrong DNS server, or Wrong IP (causing DoS).",ar:"صحيح! السيرفر المزيف يُرسل بوابة افتراضية خاطئة فيصبح المهاجم بوابة الشبكة — يتحكم في كل المرور."},
+  {id:30,type:"mc",topic:"Network Attacks",text:"MAC Spoofing attack is launched by:",options:["Flooding DHCP with requests","Sniffing for active MAC addresses and reusing one of them","Injecting SQL into databases","Sending forged ARP replies"],correct:1,exp:"MAC Spoofing is launched by sniffing for MAC addresses of actively associated clients, then re-using one of those addresses.",ar:"هجوم MAC Spoofing يبدأ بالتنصت على عناوين MAC النشطة ثم انتحال إحداها لاستقبال حركة مرور الضحية."},
+  {id:31,type:"mc",topic:"Network Attacks",text:"Which of the following is an OS-specific DoS attack type?",options:["SQL injection","TCP SYN Flooding","XSS attack","Directory traversal"],correct:1,exp:"TCP SYN Flooding, UDP Flooding, ICMP Smurf Flooding, and Intermittent Flooding are examples of OS-specific DoS attack types.",ar:"TCP SYN Flooding, UDP Flooding, ICMP Smurf Flooding, وإغراق متقطع — كلها أنواع من هجمات DoS المرتبطة بنظام التشغيل."},
+  {id:32,type:"tf",topic:"Network Attacks",text:"A DDoS attack involves multiple compromised systems (botnets) attacking a single target.",correct:true,exp:"TRUE. DDoS involves a multitude of compromised systems (zombies/botnets) attacking a single target, causing denial of service.",ar:"صحيح! DDoS يستخدم أجهزة مخترقة متعددة (zombies/botnets) لمهاجمة هدف واحد."},
+  {id:33,type:"mc",topic:"Network Attacks",text:"The two types of DDoS attacks are:",options:["Active and Passive","Structured and Unstructured","Network-centric and Application-centric","Internal and External"],correct:2,exp:"Two DDoS types: Network-centric (consumes bandwidth) and Application-centric (inundates with packets/requests).",ar:"نوعا DDoS: مركزي على الشبكة (يستهلك عرض النطاق) ومركزي على التطبيق (يُغرق بطلبات)."},
+  {id:34,type:"mc",topic:"Network Attacks",text:"Ping Sweeping can be prevented by:",options:["Updating the operating system","A well-configured Access Control List (ACL)","Encrypting DNS traffic","Disabling the firewall"],correct:1,exp:"A well-configured Access Control List (ACL) can prevent ping sweeping in the network.",ar:"قائمة التحكم بالوصول (ACL) المُعدَّة جيداً تمنع عمليات Ping Sweeping في الشبكة."},
+  {id:35,type:"tf",topic:"Network Attacks",text:"Active reconnaissance attacks include port scans and operating system scans where the attacker sends packets to the target.",correct:true,exp:"TRUE. Active reconnaissance includes port scans, OS scans, and traceroute — the attacker actively sends packets to gather information.",ar:"صحيح! الاستطلاع النشط يشمل مسح المنافذ وأنظمة التشغيل — المهاجم يرسل حزم فعلية للهدف."},
+
+  // ── MALWARE ──
+  {id:36,type:"mc",topic:"Malware",text:"Which type of malware appears legitimate but contains hidden harmful code?",options:["Virus","Spyware","Trojan","Rootkit"],correct:2,exp:"A Trojan is a program that appears to be legitimate or useful software but contains hidden and harmful code.",ar:"التروجان: يبدو شرعياً لكنه يحتوي على كود خبيث مخفي — يُثبّت طواعيةً من قِبَل المستخدم."},
+  {id:37,type:"tf",topic:"Malware",text:"A Rootkit conceals certain activities from detection by the operating system.",correct:true,exp:"TRUE. A Rootkit is a malicious software program that conceals certain activities from detection by the operating system.",ar:"صحيح! الـ Rootkit يُخفي نشاطه وأنشطة الهاكر عن نظام التشغيل — يجعل اكتشافه صعباً جداً."},
+  {id:38,type:"mc",topic:"Malware",text:"Which malware type tracks user browsing patterns for marketing purposes?",options:["Rootkit","Backdoor","Spyware","Adware"],correct:3,exp:"Adware is a software program that tracks the user's browsing patterns for marketing purposes and displays advertisements.",ar:"Adware يتتبع نمط تصفح المستخدم لأغراض تسويقية ويعرض إعلانات — نوع من البرامج الخبيثة."},
+  {id:39,type:"mc",topic:"Malware",text:"A Backdoor enables attackers to:",options:["Track browsing habits","Extract user information secretly","Bypass authentication checks and gain access without password","Conceal activities from the OS"],correct:2,exp:"A Backdoor enables attackers to bypass authentication checks, gaining administrative privileges without a password.",ar:"الـ Backdoor يُمكّن المهاجمين من تجاوز نظام المصادقة والحصول على صلاحيات إدارية بدون كلمة مرور."},
+  {id:40,type:"tf",topic:"Malware",text:"Spyware extracts user information and sends it to the attackers.",correct:true,exp:"TRUE. Spyware is a piece of software code that extracts user information and sends it to attackers.",ar:"صحيح! Spyware يستخرج معلومات المستخدم ويُرسلها للمهاجمين سراً في الخلفية."},
+
+  // ── APT ──
+  {id:41,type:"mc",topic:"APT",text:"What is the MAIN objective of an Advanced Persistent Threat (APT) attack?",options:["Immediately crash the target's servers","Obtain sensitive information while remaining undetected for a long time","Launch a DDoS attack","Deface the organization's website"],correct:1,exp:"The main objective of APTs is to obtain sensitive information rather than sabotaging the network. Attackers remain undetected for a long time.",ar:"الهدف الأساسي للـ APT: الحصول على معلومات حساسة مع البقاء مختبئاً لفترة طويلة — وليس التخريب الفوري."},
+  {id:42,type:"tf",topic:"APT",text:"APT attackers aim to remain undetected in the target network for a long period of time.",correct:true,exp:"TRUE. An APT attacker gains unauthorized access and remains there UNDETECTED for a long period to gather sensitive information.",ar:"صحيح! مهاجم APT يبقى مختبئاً في الشبكة لفترة طويلة — قد تمتد لأشهر أو سنوات — لجمع المعلومات."},
+  {id:43,type:"mc",topic:"APT",text:"Which of the following information can be obtained during APT attacks?",options:["Only public website data","User credentials, classified documents, and financial data","Only employee names","Only network topology"],correct:1,exp:"APTs target: classified documents, transaction info, user credentials, credit cards, personal info, business strategies, network info, and control system access.",ar:"APTs تستهدف: وثائق سرية، اعتمادات، بطاقات ائتمان، معلومات شخصية، استراتيجيات أعمال — معلومات شاملة وحساسة."},
+
+  // ── APP-LEVEL ATTACKS ──
+  {id:44,type:"mc",topic:"App-Level Attacks",text:"SQL Injection attacks are possible ONLY when:",options:["The server uses HTTPS","The application executes dynamic SQL statements based on user input","The database is encrypted","The firewall is disabled"],correct:1,exp:"SQL injection is possible only when the application executes dynamic SQL statements and stores procedures with arguments based on user input.",ar:"SQL injection ممكن فقط عندما يُنفّذ التطبيق استعلامات SQL ديناميكية بناءً على مدخلات المستخدم."},
+  {id:45,type:"tf",topic:"App-Level Attacks",text:"XSS attacks inject malicious scripts into web pages viewed by other users.",correct:true,exp:"TRUE. XSS exploits vulnerabilities in dynamically generated web pages, enabling attackers to inject client-side scripts viewed by other users.",ar:"صحيح! XSS يحقن كوداً خبيثاً في صفحات ويب ديناميكية يراها مستخدمون آخرون."},
+  {id:46,type:"mc",topic:"App-Level Attacks",text:"In a Session Hijacking attack, the attacker:",options:["Floods the server with requests","Steals a valid session ID to authenticate with the server","Poisons the DNS cache","Intercepts DHCP responses"],correct:1,exp:"Session hijacking involves stealing a valid session ID and using it to authenticate with the server, taking over the victim's active session.",ar:"في اختطاف الجلسة: المهاجم يسرق معرّف الجلسة الصحيح ويستخدمه للمصادقة مع السيرفر — ينتحال هوية الضحية."},
+  {id:47,type:"mc",topic:"App-Level Attacks",text:"Directory Traversal attacks use which character sequence to navigate outside the web root?",options:["** (double asterisk)","## (hash)","../ (dot-dot-slash)",">> (redirect)"],correct:2,exp:"Directory traversal uses '../' sequences to navigate outside the web server's root directory and access restricted files.",ar:"هجوم تجاوز المسارات يستخدم '../' للتنقل خارج المسار الجذري للخادم والوصول لملفات مقيدة."},
+  {id:48,type:"tf",topic:"App-Level Attacks",text:"CSRF attacks force the user's browser to send malicious requests using their active authenticated session.",correct:true,exp:"TRUE. CSRF exploits the user's active session with a trusted site to send malicious requests they did not intend.",ar:"صحيح! CSRF يجبر متصفح الضحية على إرسال طلبات خبيثة مستخدماً جلستها النشطة مع موقع موثوق."},
+  {id:49,type:"mc",topic:"App-Level Attacks",text:"Parameter Tampering involves:",options:["Injecting malware into the OS","Manipulation of parameters exchanged between client and server","Flooding a server with packets","Exploiting DNS records"],correct:1,exp:"Parameter tampering manipulates parameters (credentials, permissions, prices, quantities) exchanged between client and server.",ar:"Parameter Tampering يتلاعب بالمعاملات المتبادلة بين العميل والسيرفر — يغيّر الصلاحيات والأسعار والكميات."},
+  {id:50,type:"tf",topic:"App-Level Attacks",text:"Application-level DoS attacks are easily detected by existing network-level DoS protection measures.",correct:false,exp:"FALSE. Application-level DoS attacks emulate legitimate client traffic, making them UNDETECTABLE by existing DoS protection measures.",ar:"خطأ! هجمات DoS على مستوى التطبيق تُحاكي حركة مرور المستخدمين الشرعيين مما يجعلها صعبة الكشف بأنظمة الحماية الحالية."},
+
+  // ── MOTIVES & RISK EXAMPLES ──
+  {id:51,type:"mc",topic:"Motives & Risk",text:"Which of the following is a common motive behind cyber attacks?",options:["Improving system performance","Demanding ransom","Updating security patches","Backup configuration files"],correct:1,exp:"Common motives include: disrupting business, information theft, financial loss, revenge, demanding ransom, political/religious beliefs.",ar:"الدوافع الشائعة للهجمات: تعطيل الأعمال، سرقة المعلومات، طلب فدية، الانتقام، الأهداف الدينية/السياسية."},
+  {id:52,type:"tf",topic:"Motives & Risk",text:"Damage to reputation and loss of customer confidence are examples of risks from a security breach.",correct:true,exp:"TRUE. Once an organization's security is breached, it is difficult to regain customer confidence — reputation damage is a significant risk.",ar:"صحيح! بعد اختراق أمن المؤسسة يصعب استعادة ثقة العملاء — الضرر بالسمعة خطر حقيقي ومكلف."},
+  {id:53,type:"mc",topic:"Motives & Risk",text:"Legal Liability as a risk means that:",options:["Attackers will always be caught","Customers and the organization may file lawsuits after a breach","Security patches must be applied daily","Firewalls prevent all attacks"],correct:1,exp:"Legal liability: customers may sue the company if their private info is stolen; organizations can also file lawsuits against attackers.",ar:"المسؤولية القانونية: العملاء يمكنهم مقاضاة الشركة إذا سُرقت بياناتهم، وكذلك الشركة يمكنها مقاضاة المهاجمين."},
+  {id:54,type:"mc",topic:"Motives & Risk",text:"Loss of Productivity after a network attack refers to:",options:["Attackers gaining extra access","Recovery of lost data being time-consuming, requiring backups or manual restoration","Servers becoming faster","Employees getting promoted"],correct:1,exp:"Loss of productivity: data recovery after a network attack requires backups or manual restoration, which is time-consuming.",ar:"فقدان الإنتاجية: استرداد البيانات بعد الهجوم يستغرق وقتاً طويلاً سواء من النسخ الاحتياطية أو اليدوياً."},
+
+  // ── STRUCTURED / UNSTRUCTURED ──
+  {id:55,type:"mc",topic:"Threat Classification",text:"Which of the following best describes a Structured External Threat?",options:["Script kiddies using downloaded tools","Organized, skilled groups with targeted plans like APTs using DDoS or IP spoofing","Employees accidentally deleting files","Natural disasters affecting network infrastructure"],correct:1,exp:"Structured external threats: organized, skilled groups with targeted plans. Examples: APTs, distributed ICMP floods, IP spoofing attacks.",ar:"التهديدات المنظمة: مجموعات متخصصة ذات خطط مدروسة. أمثلة: APTs، DDoS موزع، هجمات IP spoofing."},
+  {id:56,type:"tf",topic:"Threat Classification",text:"Unstructured threats are generally harder to detect than structured threats.",correct:false,exp:"FALSE. Unstructured threats are usually LOW-SKILL and EASIER to detect — basic controls are often sufficient to handle them.",ar:"خطأ! التهديدات غير المنظمة عادةً ذات مهارة منخفضة وأسهل في الكشف — الضوابط الأساسية كافية للتعامل معها."},
+  {id:57,type:"mc",topic:"Threat Classification",text:"Which mitigation is specifically recommended for Structured External Threats?",options:["Ignoring the threat","Distributed DDoS protection (CDN, scrubbing) and ingress filtering (BCP 38)","Removing the firewall","Disabling logging"],correct:1,exp:"Mitigations for structured threats include: distributed DDoS protection (CDN, scrubbing), rate limiting, ACLs, ingress filtering (BCP 38), and monitoring.",ar:"للتعامل مع التهديدات المنظمة: حماية DDoS موزعة (CDN)، تحديد المعدل، قوائم ACL، وفلترة الدخول (BCP 38)."},
+
+  // ── RECOGNITION ──
+  {id:58,type:"mc",topic:"Attack Recognition",text:"An attacker queries the target's domain name against the WHOIS database. What type of attack is this?",options:["ARP Poisoning","DHCP Starvation","Reconnaissance (collecting organization information)","Session Hijacking"],correct:2,exp:"Querying WHOIS to get location, names, and phone numbers is part of reconnaissance — collecting organization information to enable further attacks.",ar:"الاستعلام عن WHOIS للحصول على الموقع والأسماء وأرقام الهواتف هو جزء من الاستطلاع (Reconnaissance)."},
+  {id:59,type:"tf",topic:"Attack Recognition",text:"In DNS Footprinting, attackers use DNS lookup and WHOIS queries to gather information about specific domains.",correct:true,exp:"TRUE. DNS footprinting uses DNS queries (lookup + WHOIS) to gather information about specific domains and IP addresses in the network.",ar:"صحيح! DNS footprinting يستخدم استعلامات DNS (lookup + WHOIS) لجمع معلومات عن النطاقات وعناوين IP."},
+  {id:60,type:"mc",topic:"Attack Recognition",text:"Which type of Privilege Escalation involves moving from a standard user account to an administrator account?",options:["Horizontal Privilege Escalation","Passive Escalation","Vertical Privilege Escalation","Structured Escalation"],correct:2,exp:"Vertical Privilege Escalation: shifting from a user account to an account with HIGHER privilege (e.g., admin). Horizontal = same privilege level.",ar:"التصعيد العمودي للصلاحيات: الانتقال من حساب مستخدم عادي لحساب أعلى صلاحية (مثل المدير). الأفقي = نفس مستوى الصلاحية."}
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+var answered = {};
+var totalAnswered = 0;
+var activeQuestions = [];  // current order (shuffled or original)
+
+// ══════════════════════════════════════════
+// FISHER-YATES SHUFFLE
+// ══════════════════════════════════════════
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+// Deep-clone a question and shuffle its MC options (keeping correct pointer)
+function cloneShuffleOptions(q) {
+  if (q.type !== 'mc') return q;
+  var indices = shuffle([0,1,2,3]);
+  var newOptions = [];
+  var newCorrect = 0;
+  for (var i = 0; i < indices.length; i++) {
+    newOptions.push(q.options[indices[i]]);
+    if (indices[i] === q.correct) newCorrect = i;
+  }
+  var clone = {
+    id: q.id, type: q.type, topic: q.topic,
+    text: q.text, options: newOptions,
+    correct: newCorrect, exp: q.exp, ar: q.ar
+  };
+  return clone;
+}
+
+function initActiveQuestions(doShuffle) {
+  if (doShuffle) {
+    var shuffledQ = shuffle(questions);
+    activeQuestions = [];
+    for (var i = 0; i < shuffledQ.length; i++) {
+      activeQuestions.push(cloneShuffleOptions(shuffledQ[i]));
+    }
+  } else {
+    activeQuestions = [];
+    for (var i = 0; i < questions.length; i++) {
+      activeQuestions.push(questions[i]);
+    }
+  }
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function show(id, btn) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].classList.remove('on');
+  }
+  var btns = document.querySelectorAll('.nav-btn');
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].classList.remove('on');
+  }
+  document.getElementById(id).classList.add('on');
+  if (btn) btn.classList.add('on');
+  window.scrollTo(0, 0);
+}
+
+// ══════════════════════════════════════════
+// BUILD CHEATSHEET
+// ══════════════════════════════════════════
+function buildCheat() {
+  var grid = document.getElementById('cheatGrid');
+  var html = '';
+  for (var i = 0; i < cheatData.length; i++) {
+    var item = cheatData[i];
+    html += '<div class="cheat-card">';
+    html += '<div class="cheat-term">' + item.term + '</div>';
+    html += '<div class="cheat-def">' + item.def + '</div>';
+    html += '<div class="cheat-ar">' + item.ar + '</div>';
+    html += '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function buildExam() {
+  var container = document.getElementById('qContainer');
+  var html = '';
+
+  var seenTopics = [];
+  for (var i = 0; i < activeQuestions.length; i++) {
+    var q = activeQuestions[i];
+    var t = q.topic;
+    var found = false;
+    for (var k = 0; k < seenTopics.length; k++) {
+      if (seenTopics[k] === t) { found = true; break; }
+    }
+    if (!found) {
+      seenTopics.push(t);
+      html += '<div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">' + t + '</div><div class="sdiv-line"></div></div>';
+    }
+
+    var typeBadge = q.type === 'mc' ? '<span class="qbadge mc-badge">MCQ</span>' : '<span class="qbadge tf-badge">T/F</span>';
+    html += '<div class="qblock" id="qb-' + q.id + '">';
+    html += '<div class="qmeta"><span class="qnum">Q' + (i+1) + '</span>' + typeBadge + '<span class="qtopic">' + q.topic + '</span></div>';
+    html += '<div class="qtext">' + q.text + '</div>';
+
+    if (q.type === 'mc') {
+      var letters = ['A','B','C','D'];
+      html += '<div class="mc-opts">';
+      for (var oi = 0; oi < q.options.length; oi++) {
+        html += '<button class="mc-opt" id="opt-' + q.id + '-' + oi + '" onclick="answerMC(' + q.id + ',' + oi + ')">';
+        html += '<span class="opt-l">' + letters[oi] + '</span>';
+        html += q.options[oi];
+        html += '</button>';
+      }
+      html += '</div>';
+    } else {
+      html += '<div class="tf-opts">';
+      html += '<button class="tf-btn" id="tf-' + q.id + '-true" onclick="answerTF(' + q.id + ',true)">TRUE</button>';
+      html += '<button class="tf-btn" id="tf-' + q.id + '-false" onclick="answerTF(' + q.id + ',false)">FALSE</button>';
+      html += '</div>';
+    }
+
+    html += '<div class="qfb" id="fb-' + q.id + '">';
+    html += '<div class="fb-en" id="fben-' + q.id + '"></div>';
+    html += '<div class="fb-ar" id="fbar-' + q.id + '"></div>';
+    html += '</div>';
+    html += '</div>';
+  }
+
+  container.innerHTML = html;
+}
+
+function getActiveQ(qId) {
+  for (var i = 0; i < activeQuestions.length; i++) {
+    if (activeQuestions[i].id === qId) return activeQuestions[i];
+  }
+  return null;
+}
+
+function answerMC(qId, sel) {
+  if (answered[qId] !== undefined) return;
+  var q = getActiveQ(qId);
+  if (!q) return;
+
+  var isC = (sel === q.correct);
+  answered[qId] = isC;
+  totalAnswered++;
+
+  for (var oi = 0; oi < q.options.length; oi++) {
+    var btn = document.getElementById('opt-' + qId + '-' + oi);
+    if (!btn) continue;
+    btn.disabled = true;
+    if (oi === q.correct) btn.classList.add('rc');
+  }
+  var selBtn = document.getElementById('opt-' + qId + '-' + sel);
+  if (selBtn) {
+    selBtn.classList.remove('rc');
+    selBtn.classList.add(isC ? 'c' : 'w');
+  }
+
+  showFB(qId, isC, q);
+  markBlock(qId, isC);
+  updateProg();
+}
+
+function answerTF(qId, sel) {
+  if (answered[qId] !== undefined) return;
+  var q = getActiveQ(qId);
+  if (!q) return;
+
+  var isC = (sel === q.correct);
+  answered[qId] = isC;
+  totalAnswered++;
+
+  var tBtn = document.getElementById('tf-' + qId + '-true');
+  var fBtn = document.getElementById('tf-' + qId + '-false');
+  if (tBtn) tBtn.disabled = true;
+  if (fBtn) fBtn.disabled = true;
+
+  var cBtn = document.getElementById('tf-' + qId + '-' + q.correct);
+  if (cBtn) cBtn.classList.add('rc');
+  var sBtn = document.getElementById('tf-' + qId + '-' + sel);
+  if (sBtn) {
+    sBtn.classList.remove('rc');
+    sBtn.classList.add(isC ? 'c' : 'w');
+  }
+
+  showFB(qId, isC, q);
+  markBlock(qId, isC);
+  updateProg();
+}
+
+function showFB(qId, isC, q) {
+  var fb = document.getElementById('fb-' + qId);
+  var fben = document.getElementById('fben-' + qId);
+  var fbar = document.getElementById('fbar-' + qId);
+  if (!fb || !fben || !fbar) return;
+
+  fb.classList.add('on');
+  fb.classList.add(isC ? 'cfb' : 'wfb');
+  fben.textContent = (isC ? '✓ Correct! ' : '✗ Incorrect. ') + q.exp;
+  fbar.textContent = q.ar;
+}
+
+function markBlock(qId, isC) {
+  var block = document.getElementById('qb-' + qId);
+  if (block) block.classList.add(isC ? 'c' : 'w');
+}
+
+function updateProg() {
+  var total = questions.length;
+  var pct = Math.round((totalAnswered / total) * 100);
+  var bar = document.getElementById('progBar');
+  if (bar) bar.style.width = pct + '%';
+
+  var answEl = document.getElementById('answDisp');
+  if (answEl) answEl.textContent = totalAnswered;
+
+  var correct = 0;
+  for (var k in answered) {
+    if (answered[k]) correct++;
+  }
+  var scoreEl = document.getElementById('scoreDisp');
+  if (scoreEl) scoreEl.textContent = totalAnswered > 0 ? (Math.round((correct / totalAnswered) * 100) + '%') : '—';
+}
+
+function checkAll() {
+  for (var i = 0; i < activeQuestions.length; i++) {
+    var q = activeQuestions[i];
+    if (answered[q.id] !== undefined) continue;
+
+    answered[q.id] = false;
+    totalAnswered++;
+
+    if (q.type === 'mc') {
+      for (var oi = 0; oi < q.options.length; oi++) {
+        var btn = document.getElementById('opt-' + q.id + '-' + oi);
+        if (btn) {
+          btn.disabled = true;
+          if (oi === q.correct) btn.classList.add('rc');
+        }
+      }
+    } else {
+      var tBtn = document.getElementById('tf-' + q.id + '-true');
+      var fBtn = document.getElementById('tf-' + q.id + '-false');
+      if (tBtn) tBtn.disabled = true;
+      if (fBtn) fBtn.disabled = true;
+      var cBtn = document.getElementById('tf-' + q.id + '-' + q.correct);
+      if (cBtn) cBtn.classList.add('rc');
+    }
+
+    var fb = document.getElementById('fb-' + q.id);
+    var fben = document.getElementById('fben-' + q.id);
+    var fbar = document.getElementById('fbar-' + q.id);
+    if (fb && fben && fbar) {
+      fb.classList.add('on', 'wfb');
+      fben.textContent = '✗ Not answered. ' + q.exp;
+      fbar.textContent = q.ar;
+    }
+
+    markBlock(q.id, false);
+  }
+
+  updateProg();
+  showScore();
+}
+
+function showScore() {
+  var total = questions.length;
+  var correct = 0;
+  for (var k in answered) {
+    if (answered[k]) correct++;
+  }
+  var pct = Math.round((correct / total) * 100);
+  var panel = document.getElementById('scorePanel');
+  if (!panel) return;
+  panel.classList.add('on');
+
+  var fp = document.getElementById('finPct');
+  var fg = document.getElementById('finGrade');
+  var fc = document.getElementById('finC');
+  var fw = document.getElementById('finW');
+  var ft = document.getElementById('finT');
+  var fm = document.getElementById('scoreMsg');
+
+  if (fp) fp.textContent = pct + '%';
+  if (fc) fc.textContent = correct;
+  if (fw) fw.textContent = (total - correct);
+  if (ft) ft.textContent = total;
+
+  var grade, msg;
+  if (pct >= 90) { grade = 'A+'; msg = '🎉 ممتاز! أنت جاهز تماماً للاختبار. درجتك الكاملة في الطريق!'; }
+  else if (pct >= 80) { grade = 'A'; msg = '👏 رائع! مستواك ممتاز — راجع فقط الأسئلة التي أخطأت فيها.'; }
+  else if (pct >= 70) { grade = 'B'; msg = '📚 جيد جداً! راجع المفاهيم التي أخطأت فيها قبل الاختبار.'; }
+  else if (pct >= 60) { grade = 'C'; msg = '⚠️ بحاجة للمزيد من المراجعة — راجع Concepts والـ Cheatsheet مرة أخرى.'; }
+  else { grade = 'D'; msg = '🔄 راجع من البداية — اقرأ جميع المفاهيم ثم حاول الاختبار مجدداً.'; }
+
+  if (fg) fg.textContent = grade;
+  if (fm) fm.textContent = msg;
+
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetExam() {
+  answered = {};
+  totalAnswered = 0;
+  var bar = document.getElementById('progBar');
+  if (bar) bar.style.width = '0%';
+  var ad = document.getElementById('answDisp');
+  if (ad) ad.textContent = '0';
+  var sd = document.getElementById('scoreDisp');
+  if (sd) sd.textContent = '—';
+  var sp = document.getElementById('scorePanel');
+  if (sp) sp.classList.remove('on');
+  var notice = document.getElementById('shuffleNotice');
+  if (notice) notice.style.display = 'none';
+  initActiveQuestions(false);
+  buildExam();
+  window.scrollTo(0, 0);
+}
+
+function shuffleExam() {
+  answered = {};
+  totalAnswered = 0;
+  var bar = document.getElementById('progBar');
+  if (bar) bar.style.width = '0%';
+  var ad = document.getElementById('answDisp');
+  if (ad) ad.textContent = '0';
+  var sd = document.getElementById('scoreDisp');
+  if (sd) sd.textContent = '—';
+  var sp = document.getElementById('scorePanel');
+  if (sp) sp.classList.remove('on');
+  var notice = document.getElementById('shuffleNotice');
+  if (notice) notice.style.display = 'block';
+  initActiveQuestions(true);
+  buildExam();
+  window.scrollTo(0, 0);
+}
+
+// ══════════════════════════════════════════
+// INIT — shuffle on first load automatically
+// ══════════════════════════════════════════
+buildCheat();
+initActiveQuestions(true);
+buildExam();
+var notice = document.getElementById('shuffleNotice');
+if (notice) notice.style.display = 'block';
+
+// ══════════════════════════════════════════
+// HARD MODE QUESTIONS
+// ══════════════════════════════════════════
+var hardQuestions = [
+  // ── SCENARIO-BASED ──
+  {id:101,type:"mc",topic:"Scenario: Threat Analysis",
+   text:"A company discovers that an ex-employee who was fired 3 months ago still has access to internal file servers and has been downloading financial reports. Which TWO categories best describe this threat actor?",
+   options:["Hacktivist and Script Kiddie","Insider Threat and Industrial Spy","State-Sponsored Hacker and Cyber Terrorist","Unstructured External Threat and Organized Hacker"],
+   correct:1,
+   exp:"The ex-employee is an Insider Threat (internal actor with malicious/intentional act). Because they are stealing financial data for a competitor or for profit, they also fit the Industrial Spy profile.",
+   ar:"الموظف السابق: تهديد داخلي (Insider Threat) لأنه داخلي ومقصود. وجاسوس صناعي (Industrial Spy) لأنه يسرق بيانات مالية لصالح طرف آخر."},
+
+  {id:102,type:"mc",topic:"Scenario: Attack Classification",
+   text:"An attacker sends thousands of DHCP requests using spoofed MAC addresses, causing the DHCP server to run out of IP addresses. New employees cannot get network access. What is this attack, and what category does it produce?",
+   options:["ARP Poisoning, resulting in a MITM attack","DHCP Starvation, resulting in a Denial-of-Service condition","DNS Poisoning, resulting in traffic redirection","MAC Spoofing, resulting in session hijacking"],
+   correct:1,
+   exp:"DHCP Starvation floods the DHCP server with fake requests using multiple spoofed MACs, exhausting the IP pool. The result is a DoS condition — legitimate clients can no longer obtain IP addresses.",
+   ar:"إجهاد DHCP يُغرق السيرفر بطلبات مزيفة فينفد مخزون IP — النتيجة: حالة DoS حيث العملاء الشرعيون لا يستطيعون الاتصال."},
+
+  {id:103,type:"mc",topic:"Scenario: Attack Classification",
+   text:"A user visits what appears to be their bank's website after clicking a link in an email. The URL looks correct but the page is fake, and their password is stolen. Which combination of attacks BEST explains this?",
+   options:["ARP Poisoning + Session Hijacking","DNS Poisoning + Phishing (Password Attack)","DHCP Spoofing + XSS","MAC Spoofing + Directory Traversal"],
+   correct:1,
+   exp:"The email link is a Phishing (Password Attack). The fake bank website could be enabled by DNS Poisoning — the DNS cache was corrupted to redirect the real domain to a malicious server.",
+   ar:"الرابط في الإيميل = تصيد احتيالي (Password Attack). الموقع المزيف = نتيجة تسميم DNS الذي يوجّه المستخدم للسيرفر الخبيث."},
+
+  {id:104,type:"mc",topic:"Scenario: Attack Classification",
+   text:"An attacker logs into a web app as a regular user, then exploits a bug in the software to gain admin-level access and installs malware on the server. What is the CORRECT sequence of attacks?",
+   options:["Reconnaissance → SQL Injection → Malware","Password Attack → Vertical Privilege Escalation → Malware Attack","Sniffing → MITM → APT","DHCP Spoofing → DNS Poisoning → Rootkit"],
+   correct:1,
+   exp:"1- Password Attack (logs in as regular user). 2- Vertical Privilege Escalation (low user → admin by exploiting a bug). 3- Malware Attack (installs malicious software using gained admin access).",
+   ar:"1) هجوم كلمة مرور (دخل كمستخدم عادي) → 2) تصعيد عمودي للصلاحيات (مستخدم → مدير باستغلال ثغرة) → 3) هجوم برمجيات خبيثة (ثبّت malware بصلاحيات المدير)."},
+
+  {id:105,type:"mc",topic:"Scenario: Vulnerability Type",
+   text:"A hospital's network was breached because they never changed the default admin password 'admin123' on their router, AND the router's firmware had not been updated in 3 years. Which TWO vulnerability types are present?",
+   options:["Security Policy + Technological","Configuration (Default Password) + Technological (OS/Device not patched)","Intentional End-User + Natural Threat","Unstructured External + Configuration"],
+   correct:1,
+   exp:"1- Configuration vulnerability: default password unchanged. 2- Technological vulnerability: network device not updated with latest patches leaves it open to known exploits.",
+   ar:"1) ثغرة إعداد: كلمة المرور الافتراضية لم تتغير. 2) ثغرة تقنية: الجهاز لم يُحدَّث مما يُعرّضه لاستغلالات معروفة."},
+
+  {id:106,type:"mc",topic:"Scenario: Threat Actor",
+   text:"A group hacks a government website, replaces its content with political slogans, and announces responsibility publicly on social media. Their stated goal is to protest a new surveillance law — they do NOT ask for money. Who are they MOST LIKELY?",
+   options:["Organized Hackers","State-Sponsored Hackers","Hacktivists","Cyber Terrorists"],
+   correct:2,
+   exp:"Hacktivists use hacking to promote political/social causes. Key indicators: website defacement, public announcement, political motivation, NO financial demand.",
+   ar:"الهاكتيفيست: يستخدمون الاختراق لأهداف سياسية/اجتماعية. المؤشرات: تشويه الموقع، إعلان علني، دافع سياسي، لا طلب مالي."},
+
+  {id:107,type:"mc",topic:"Scenario: Risk Formula",
+   text:"A company has extremely sensitive customer data (high-value asset) stored on a server. Security researchers warn of a serious SQL injection flaw in the server software (vulnerability exists). However, the server is completely offline, disconnected from any network. What is the risk level?",
+   options:["Extremely high — the asset is very valuable","High — the vulnerability is serious","Low or minimal — no threat can reach the isolated server","Zero — vulnerabilities don't matter if assets exist"],
+   correct:2,
+   exp:"Risk = Asset + Threat + Vulnerability. Even with a high-value asset AND a known vulnerability, if NO threat can access the system (server is isolated), the risk is minimal. All three must converge.",
+   ar:"الخطر = الأصل + التهديد + الثغرة. حتى لو الأصل ثمين والثغرة موجودة، لو لا يوجد تهديد يستطيع الوصول — الخطر يكون ضئيلاً. يجب اجتماع العناصر الثلاثة."},
+
+  {id:108,type:"mc",topic:"Scenario: Attack Technique",
+   text:"During a security audit, a tester runs Wireshark on the internal network and notices that login credentials for the HR system are transmitted in plain text (HTTP not HTTPS). What attack can an insider easily launch using this weakness?",
+   options:["SQL Injection","Internal Network Sniffing (Password interception)","Directory Traversal","CSRF Attack"],
+   correct:1,
+   exp:"Since credentials are sent in plain text over HTTP, an insider performing Internal Sniffing can capture the packets and extract usernames and passwords directly — classic sniffing attack enabled by TCP/IP protocol vulnerability.",
+   ar:"الاعتمادات ترسل نصاً صريحاً عبر HTTP — يمكن لموظف داخلي استخدام Wireshark (Internal Sniffing) لالتقاط الحزم وسرقة بيانات الدخول مباشرة."},
+
+  // ── COMPARISON / DISTINCTION ──
+  {id:109,type:"mc",topic:"Comparison: Attack Types",
+   text:"What is the KEY difference between a DoS attack and a DDoS attack?",
+   options:["DoS uses malware; DDoS uses phishing","DoS originates from ONE source; DDoS originates from MULTIPLE compromised systems (botnets)","DoS targets applications; DDoS targets the network only","DoS is illegal; DDoS is legal in some countries"],
+   correct:1,
+   exp:"DoS: single attacker/source floods the target. DDoS: multitude of compromised systems (zombies/botnets) all attacking the same target simultaneously — much harder to block.",
+   ar:"DoS: مصدر واحد يُغرق الهدف. DDoS: شبكة أجهزة مخترقة (botnets) تهاجم الهدف في آن واحد من مصادر متعددة — أصعب بكثير في الصد."},
+
+  {id:110,type:"mc",topic:"Comparison: Attack Types",
+   text:"What distinguishes DHCP Spoofing from DHCP Starvation?",
+   options:["Starvation installs malware; Spoofing deletes data","Starvation exhausts available IPs causing DoS; Spoofing provides FAKE network settings via a rogue server","Spoofing is passive; Starvation is active","They are identical attacks with different names"],
+   correct:1,
+   exp:"DHCP Starvation: floods server with fake requests to exhaust IPs → DoS result. DHCP Spoofing: places a rogue DHCP server that responds with wrong gateway/DNS → attacker controls traffic routing.",
+   ar:"الإجهاد: يُغرق السيرفر لاستنزاف IP → حرمان من الخدمة. الانتحال: سيرفر مزيف يرد بإعدادات خاطئة → المهاجم يتحكم في توجيه الحركة."},
+
+  {id:111,type:"mc",topic:"Comparison: Attack Types",
+   text:"Both DNS Poisoning and ARP Poisoning are 'poisoning' attacks. What is the core difference in what they corrupt?",
+   options:["DNS Poisoning corrupts routing tables; ARP Poisoning corrupts firewall rules","DNS Poisoning corrupts domain-to-IP mappings in DNS cache; ARP Poisoning corrupts IP-to-MAC mappings in ARP cache","DNS Poisoning affects only external traffic; ARP Poisoning affects only wireless","They both corrupt the same cache with different payloads"],
+   correct:1,
+   exp:"DNS Poisoning: corrupts the DNS cache (domain name → IP address). ARP Poisoning: corrupts the ARP cache (IP address → MAC address). Both redirect traffic but at different protocol layers.",
+   ar:"تسميم DNS: يُفسد كاش DNS (اسم النطاق → IP). تسميم ARP: يُفسد كاش ARP (IP → عنوان MAC). كلاهما يُعيد توجيه الحركة لكن على طبقات بروتوكول مختلفة."},
+
+  {id:112,type:"mc",topic:"Comparison: Threat Actors",
+   text:"What is the PRIMARY difference in motivation between Organized Hackers and Hacktivists?",
+   options:["Organized Hackers are always government-sponsored; Hacktivists work alone","Organized Hackers are motivated by financial profit; Hacktivists are motivated by ideology/political causes","Organized Hackers only use DDoS; Hacktivists only use SQL injection","Hacktivists are more technically skilled than Organized Hackers"],
+   correct:1,
+   exp:"Organized Hackers: professional cybercriminals pursuing PROFIT (financial data, PII, credentials). Hacktivists: motivated by IDEOLOGY/PROTEST — they want to draw attention to a cause, not make money.",
+   ar:"الهاكرز المنظمون: يسعون للربح المالي (بيانات مالية، PII). الهاكتيفيست: يحركهم الدافع الأيديولوجي/الاحتجاجي — يريدون جلب الانتباه لقضية، ليس كسب المال."},
+
+  {id:113,type:"mc",topic:"Comparison: Vulnerability Types",
+   text:"A company has a documented security policy but employees are completely unaware of it, and management never enforces it. Which vulnerability type is this, and what specific sub-type applies?",
+   options:["Technological — inherent technology weakness","Configuration — default password settings","Security Policy — Lack of Awareness + Lack of Continuity","End-user carelessness — intentional end-user act"],
+   correct:2,
+   exp:"Security Policy Vulnerability: the policy exists on paper but employees are unaware (Lack of Awareness) and it is not enforced (Lack of Continuity). Both sub-types of security policy vulnerability apply.",
+   ar:"ثغرة سياسة الأمان: السياسة موجودة لكن الموظفين لا يعلمون بها (غياب الوعي) ولا تُطبَّق (غياب الاستمرارية) — كلا النوعين من ثغرات سياسة الأمان."},
+
+  {id:114,type:"mc",topic:"Comparison: Recon Types",
+   text:"A security analyst runs Nmap to scan port states on a target server. Another analyst queries the WHOIS database for domain ownership. Which correctly labels each activity?",
+   options:["Both are passive reconnaissance","Both are active reconnaissance","Nmap scan = Active reconnaissance; WHOIS query = Passive reconnaissance","Nmap scan = Passive; WHOIS = Active"],
+   correct:2,
+   exp:"Active reconnaissance (Nmap): attacker sends packets directly to the target system. Passive reconnaissance (WHOIS): gathering info without direct contact — just querying public databases.",
+   ar:"Nmap (نشط): يرسل حزم مباشرة للهدف. WHOIS (سلبي): يجمع معلومات من قواعد بيانات عامة دون التفاعل المباشر مع الهدف."},
+
+  {id:115,type:"mc",topic:"Comparison: Attack Types",
+   text:"What is the key distinction between XSS (Cross-Site Scripting) and CSRF (Cross-Site Request Forgery)?",
+   options:["XSS injects SQL; CSRF injects scripts","XSS injects malicious scripts into pages OTHER users view; CSRF forces an authenticated user's browser to make unwanted requests on their behalf","XSS only affects databases; CSRF only affects file systems","They are the same attack with different abbreviations"],
+   correct:1,
+   exp:"XSS: attacker injects script into a web page — victims who load that page execute the malicious code. CSRF: attacker tricks an already-authenticated user's browser into sending malicious requests to a trusted site.",
+   ar:"XSS: يحقن كوداً في صفحة يراها مستخدمون آخرون — ينفّذون الكود الخبيث. CSRF: يجبر متصفح مستخدم مسجّل دخوله على إرسال طلبات غير مقصودة لموقع موثوق."},
+
+  // ── DEEP UNDERSTANDING ──
+  {id:116,type:"mc",topic:"Deep Understanding",
+   text:"Why is Network Sniffing considered more dangerous than most other attacks, despite being 'passive'?",
+   options:["Because it crashes the target system immediately","Because it is silent and invisible on the network, making it extremely difficult to detect while it captures credentials and sensitive data","Because it requires the highest level of technical skill","Because it always leaves forensic traces in log files"],
+   correct:1,
+   exp:"Sniffing is passive — the attacker captures all passing packets without injecting or modifying anything. This silence makes it very hard to detect via IDS or logs. Meanwhile, it can steal passwords, card numbers, and session tokens.",
+   ar:"التنصت سلبي — لا يُرسل أي حزم أو يُعدّل شيئاً، مما يجعله صعب الكشف بأنظمة IDS. في نفس الوقت يسرق كلمات المرور والبطاقات وتوكنات الجلسات."},
+
+  {id:117,type:"mc",topic:"Deep Understanding",
+   text:"An APT attacker has been in a company's network for 8 months, quietly reading emails and copying files, without disrupting any service. Why does this match the APT definition?",
+   options:["Because it uses multiple malware types simultaneously","Because the attacker remained UNDETECTED for a long time with the goal of stealing information, NOT sabotage","Because it uses DDoS as the primary tool","Because the attacker encrypted all stolen files with ransomware"],
+   correct:1,
+   exp:"APT definition: unauthorized access + remains UNDETECTED for LONG PERIOD + primary goal = steal sensitive info (NOT sabotage). All three conditions match: 8 months undetected, reading emails/copying files, no service disruption.",
+   ar:"تعريف APT: وصول غير مصرّح + يبقى مختبئاً لفترة طويلة + الهدف = سرقة معلومات (لا تخريب). الحالة تطابق التعريف: 8 أشهر مختبئاً، يقرأ ويسرق، لا تعطيل للخدمات."},
+
+  {id:118,type:"mc",topic:"Deep Understanding",
+   text:"Why can Application-level DoS attacks bypass traditional network-level DoS protection?",
+   options:["Because they use encrypted traffic that firewalls cannot inspect","Because they emulate legitimate client traffic patterns, making them indistinguishable from normal requests","Because they target only mobile devices","Because they always originate from trusted IP addresses"],
+   correct:1,
+   exp:"Application-level DoS attacks mimic legitimate requests — same syntax, same headers, same traffic characteristics as real users. Traditional DoS protection (rate-limiting by volume/IP) cannot distinguish them from genuine traffic.",
+   ar:"هجمات DoS على مستوى التطبيق تُقلّد حركة المرور الشرعية — نفس البنية ونفس الخصائص. الحماية التقليدية القائمة على حجم الحركة أو IP لا تستطيع التمييز بينها وبين الطلبات الحقيقية."},
+
+  {id:119,type:"mc",topic:"Deep Understanding",
+   text:"If an attacker successfully performs Vertical Privilege Escalation, what capability do they gain that they did NOT have before?",
+   options:["The ability to sniff network traffic from outside","The ability to view private information, delete files, and install malware — capabilities reserved for administrators","The ability to launch DDoS attacks from the target","The ability to create new user accounts only"],
+   correct:1,
+   exp:"Vertical escalation: low-privilege user → admin. With admin rights, the attacker can view all private info, delete any files, install viruses/trojans/rootkits — effectively full control of the system.",
+   ar:"التصعيد العمودي: مستخدم عادي → مدير. بصلاحيات المدير: يستطيع رؤية كل المعلومات الخاصة، حذف أي ملفات، وتثبيت برمجيات خبيثة — تحكم كامل بالنظام."},
+
+  {id:120,type:"mc",topic:"Deep Understanding",
+   text:"A company's risk assessment shows: High-value assets exist, a critical vulnerability is known in their system. However, the company operates in a remote location with no internet connectivity and physical access is restricted to 3 authorized staff. How should they prioritize this risk?",
+   options:["Highest priority — asset value determines risk alone","Lowest priority — with no realistic threat vector, risk is minimal despite asset+vulnerability","Medium — the vulnerability alone makes it urgent","Critical — all systems with vulnerabilities must be patched immediately regardless"],
+   correct:1,
+   exp:"Risk = Asset + Threat + Vulnerability. Despite high asset value and known vulnerability, the THREAT component is near-zero (no internet, restricted physical access). Risk formula shows low actual risk. Mitigation is still good practice but not the highest priority.",
+   ar:"الخطر = الأصل + التهديد + الثغرة. رغم قيمة الأصل وجود الثغرة، مكوّن التهديد شبه معدوم (لا إنترنت، وصول مادي مقيد). معادلة الخطر تُظهر خطراً منخفضاً فعلياً."},
+
+  // ── TRUE/FALSE HARD ──
+  {id:121,type:"tf",topic:"Critical Analysis",
+   text:"A Trojan and a Backdoor serve the same function: both allow attackers to bypass authentication and gain unauthorized access.",
+   correct:false,
+   exp:"FALSE. A Trojan APPEARS legitimate but contains hidden harmful code — it is a delivery mechanism (users install it thinking it is safe). A Backdoor specifically bypasses authentication. A Trojan may INSTALL a backdoor, but they are different concepts.",
+   ar:"خطأ! التروجان يبدو شرعياً ويحتوي كوداً خبيثاً مخفياً — هو آلية تسليم. الـ Backdoor تتجاوز المصادقة تحديداً. التروجان قد يُنصّب Backdoor، لكنهما مفهومان مختلفان."},
+
+  {id:122,type:"tf",topic:"Critical Analysis",
+   text:"In a MITM attack, the attacker must be physically located between the client and the server.",
+   correct:false,
+   exp:"FALSE. MITM is a logical/network-layer interposition, not physical. The attacker deploys software/techniques (ARP poisoning, DNS spoofing) to logically insert themselves between client and server — they can be anywhere on the network.",
+   ar:"خطأ! الرجل في المنتصف هو اعتراض منطقي على مستوى الشبكة، وليس مادياً. يستخدم المهاجم تقنيات (تسميم ARP، DNS) لإدراج نفسه منطقياً — يمكنه التواجد في أي مكان بالشبكة."},
+
+  {id:123,type:"tf",topic:"Critical Analysis",
+   text:"If a system has a Rootkit installed, the operating system itself cannot reliably detect the attacker's activities.",
+   correct:true,
+   exp:"TRUE. A Rootkit specifically conceals activities from the OPERATING SYSTEM — it operates at a level that makes OS-based detection tools unreliable. This is why rootkits are considered among the most dangerous malware.",
+   ar:"صحيح! الـ Rootkit يُخفي نشاطه تحديداً عن نظام التشغيل — يعمل على مستوى يجعل أدوات الكشف المبنية على OS غير موثوقة. لذا يُعدّ من أخطر أنواع البرمجيات الخبيثة."},
+
+  {id:124,type:"tf",topic:"Critical Analysis",
+   text:"Social Engineering is only used as part of Reconnaissance attacks.",
+   correct:false,
+   exp:"FALSE. Social engineering is used in MULTIPLE attack types: Reconnaissance (gathering info), Password Attacks (tricking users to reveal credentials), and can be used by Insider Threats. It is a technique, not limited to one attack type.",
+   ar:"خطأ! الهندسة الاجتماعية تُستخدم في أنواع هجوم متعددة: الاستطلاع (جمع معلومات)، هجمات كلمة المرور (خداع المستخدم)، والتهديدات الداخلية. هي تقنية وليست مقتصرة على نوع هجوم واحد."},
+
+  {id:125,type:"tf",topic:"Critical Analysis",
+   text:"DHCP Starvation is a type of Denial-of-Service attack because it prevents legitimate users from obtaining IP addresses.",
+   correct:true,
+   exp:"TRUE. DHCP Starvation results in a DoS condition — the DHCP server runs out of IPs because fake requests consumed them all. New legitimate clients cannot connect to the network. This is a classic resource-exhaustion DoS.",
+   ar:"صحيح! إجهاد DHCP ينتج عنه حالة DoS — السيرفر ينفد من IP بسبب الطلبات المزيفة. العملاء الشرعيون الجدد لا يستطيعون الاتصال. هذا DoS كلاسيكي بالاستنزاف."},
+
+  {id:126,type:"tf",topic:"Critical Analysis",
+   text:"Parameter Tampering attacks can ONLY be executed by modifying URL query strings in the browser address bar.",
+   correct:false,
+   exp:"FALSE. Parameter tampering can be done through multiple vectors: URL query strings, hidden form fields, cookies, HTTP headers, and application request parameters. Limiting it to only the address bar is incorrect.",
+   ar:"خطأ! يمكن تنفيذ Parameter Tampering عبر طرق متعددة: معاملات URL، حقول النماذج المخفية، الكوكيز، رؤوس HTTP — ليس فقط عبر شريط العنوان."},
+
+  {id:127,type:"tf",topic:"Critical Analysis",
+   text:"An Industrial Spy and a State-Sponsored Hacker share the same goal: stealing sensitive organizational information.",
+   correct:false,
+   exp:"FALSE. While both steal information, their goals differ: Industrial Spies steal commercial info for COMPETITIVE ADVANTAGE (hired by competitors). State-Sponsored Hackers steal for ESPIONAGE and national/military objectives. Motivation and employer differ significantly.",
+   ar:"خطأ! رغم أن كليهما يسرق معلومات، الأهداف تختلف: الجاسوس الصناعي يسرق لمصلحة منافس تجاري. الهاكر الحكومي يسرق لأغراض تجسس وطنية/عسكرية. الدافع والجهة مختلفان."},
+
+  {id:128,type:"tf",topic:"Critical Analysis",
+   text:"In Session Hijacking, the attacker needs to know the victim's username and password to take over their session.",
+   correct:false,
+   exp:"FALSE. Session hijacking works by stealing the SESSION ID (token), not the username/password. The session ID proves the user already authenticated — with it, the attacker authenticates as the victim without needing credentials.",
+   ar:"خطأ! اختطاف الجلسة يعتمد على سرقة معرّف الجلسة (Session ID) وليس اسم المستخدم وكلمة المرور. المعرّف يثبت للسيرفر أن المستخدم سجّل دخوله مسبقاً."},
+
+  {id:129,type:"tf",topic:"Critical Analysis",
+   text:"Structured external threats are generally easier to detect and mitigate than unstructured threats because they follow predictable patterns.",
+   correct:false,
+   exp:"FALSE. It is the OPPOSITE. Structured threats (APTs, organized hackers) are harder to detect — they use sophisticated tools, coordinated multi-source attacks, and spoofing that makes attribution difficult. Unstructured threats (script kiddies) are easier to detect.",
+   ar:"خطأ! العكس صحيح. التهديدات المنظمة (APTs) أصعب كشفاً لأنها تستخدم أدوات متطورة وتنسيق عالي. التهديدات غير المنظمة (script kiddies) أسهل كشفاً."},
+
+  {id:130,type:"tf",topic:"Critical Analysis",
+   text:"A company storing customer data can face legal liability from BOTH attackers suing the company AND customers suing the company after a breach.",
+   correct:false,
+   exp:"FALSE. The correct direction is: the COMPANY can sue ATTACKERS (if evidence exists). CUSTOMERS can sue the COMPANY if their private info is stolen. Attackers do not typically sue victims.",
+   ar:"خطأ! الاتجاه الصحيح: الشركة تستطيع مقاضاة المهاجمين (بأدلة). العملاء يستطيعون مقاضاة الشركة إذا سُرقت بياناتهم. المهاجمون لا يقاضون الضحايا."},
+
+  // ── APPLICATION / WHAT WOULD HAPPEN ──
+  {id:131,type:"mc",topic:"Applied Thinking",
+   text:"A developer builds a login form that directly inserts user input into a SQL query like: SELECT * FROM users WHERE username='[INPUT]'. Which attack becomes immediately possible?",
+   options:["XSS — because input is reflected in the page","SQL Injection — attacker can input ' OR '1'='1 to bypass authentication","CSRF — the form sends cross-site requests","Directory Traversal — input can navigate the file system"],
+   correct:1,
+   exp:"Classic SQL injection vulnerability. By inputting ' OR '1'='1' --, the attacker manipulates the WHERE clause to always return true, bypassing authentication. The developer failed to sanitize/parameterize input.",
+   ar:"SQL injection كلاسيكي. المهاجم يُدخل: ' OR '1'='1' -- مما يجعل شرط WHERE دائماً صحيحاً — يتجاوز المصادقة. المطوّر فشل في التحقق من المدخلات."},
+
+  {id:132,type:"mc",topic:"Applied Thinking",
+   text:"An organization wants to protect against attacks where employees accidentally reveal their login credentials to fake websites. Which vulnerability type is PRIMARILY being addressed?",
+   options:["Technological — TCP/IP protocol weakness","End-user carelessness — human behavior susceptible to social engineering","Network device misconfiguration","Security policy — unwritten rules"],
+   correct:1,
+   exp:"Employees falling for phishing/fake sites is End-user carelessness — human behavior is susceptible to social engineering. The primary mitigation is security awareness training, not technical controls.",
+   ar:"الموظفون الذين ينخدعون بمواقع مزيفة = إهمال المستخدم النهائي — السلوك البشري قابل للاستغلال عبر الهندسة الاجتماعية. الحل الأساسي: التدريب على الوعي الأمني."},
+
+  {id:133,type:"mc",topic:"Applied Thinking",
+   text:"After a MITM attack on an HTTP session, the attacker can read, modify, AND insert data into the communication. If the same session used HTTPS (TLS encryption), which capability would the attacker LOSE?",
+   options:["The ability to see that a connection exists","The ability to read the plaintext content of messages and inject meaningful data","The ability to detect the IP addresses of client and server","The ability to crash the connection"],
+   correct:1,
+   exp:"TLS encryption in HTTPS means the attacker can still see that a connection exists and the IP addresses, but the payload is encrypted — they cannot read the plaintext or inject meaningful fake data without the decryption keys.",
+   ar:"تشفير TLS يعني المهاجم لا يزال يرى وجود الاتصال وعناوين IP، لكن المحتوى مشفر — لا يستطيع قراءة النص أو حقن بيانات ذات معنى بدون مفاتيح التشفير."},
+
+  {id:134,type:"mc",topic:"Applied Thinking",
+   text:"A company's web server logs show repeated requests like: GET /admin/../../../etc/passwd HTTP/1.1. What attack type is being attempted, and what does the attacker want?",
+   options:["SQL Injection — trying to extract database records","Directory Traversal — trying to read the /etc/passwd file outside the web root","XSS — injecting scripts into the server log","CSRF — sending forged requests to the admin panel"],
+   correct:1,
+   exp:"The ../ sequences in the URL are a classic Directory Traversal attempt. The attacker is trying to escape the web root and reach /etc/passwd (Linux system file containing user account info) — outside the web server's allowed directory.",
+   ar:"تسلسل '../' في URL هو هجوم تجاوز المسارات كلاسيكي. المهاجم يحاول الهروب من مسار الويب الجذري للوصول لـ /etc/passwd (ملف حسابات مستخدمي Linux)."},
+
+  {id:135,type:"mc",topic:"Applied Thinking",
+   text:"An attacker wants to steal session cookies from users of a banking site to take over their accounts. The banking site has an input field for comments that is NOT sanitized. Which attack does the attacker MOST LIKELY use?",
+   options:["SQL Injection to dump the database","XSS — inject a script that reads and sends document.cookie to the attacker","DHCP Starvation to disconnect users","ARP Poisoning to intercept traffic"],
+   correct:1,
+   exp:"XSS attack: the attacker injects malicious JavaScript into the unsanitized comment field. When other users load the page, the script executes in their browser and sends their session cookie (document.cookie) to the attacker's server.",
+   ar:"هجوم XSS: المهاجم يحقن JavaScript خبيثاً في حقل التعليق غير المُعقَّم. عندما يفتح مستخدمون آخرون الصفحة، يُنفَّذ الكود في متصفحهم ويُرسل ملف الكوكي (document.cookie) للمهاجم."},
+
+  {id:136,type:"mc",topic:"Applied Thinking",
+   text:"A network defender notices unusual ICMP echo requests being sent to the broadcast address of a large network, with the source IP appearing to be the victim's IP. Traffic is then amplified back toward the victim. Which DoS technique is this?",
+   options:["TCP SYN Flooding","UDP Flooding","ICMP Smurf Attack","Intermittent Flooding"],
+   correct:2,
+   exp:"ICMP Smurf Attack: attacker sends ICMP echo requests to a network's broadcast address with the victim's IP spoofed as the source. All hosts on the network reply to the victim — amplifying the attack traffic dramatically.",
+   ar:"هجوم ICMP Smurf: المهاجم يُرسل طلبات ICMP للعنوان البث مع انتحال IP الضحية. كل الأجهزة بالشبكة تردّ على الضحية — يُضاعف حركة الهجوم بشكل هائل."},
+
+  {id:137,type:"mc",topic:"Applied Thinking",
+   text:"A user is logged into their banking app. They visit a malicious forum site that has a hidden image tag: <img src='https://bank.com/transfer?to=attacker&amount=5000'>. The transfer executes automatically. What attack is this?",
+   options:["XSS — injecting scripts into the banking site","CSRF — the user's browser sends an authenticated request they did not intend","Session Hijacking — the attacker stole the session ID","Parameter Tampering — modifying the transfer parameters"],
+   correct:1,
+   exp:"Classic CSRF: the victim has an active authenticated session with the bank. The malicious site triggers an HTTP request to the bank using the victim's session cookie. The bank sees a valid authenticated request and executes the transfer.",
+   ar:"CSRF كلاسيكي: الضحية لديها جلسة نشطة مع البنك. الموقع الخبيث يُطلق طلب HTTP للبنك مستخدماً كوكي الجلسة. البنك يرى طلباً مصادقاً شرعياً فيُنفّذ التحويل."},
+
+  {id:138,type:"mc",topic:"Applied Thinking",
+   text:"A new employee joins a company and is given standard user access. After one week, an audit reveals they are accessing the CEO's emails, financial records, and HR databases — none of which their account should be allowed to access. What type of escalation occurred?",
+   options:["Vertical Privilege Escalation — they gained higher privileges than their account level","Horizontal Privilege Escalation — they accessed resources of OTHER users at the same privilege level or higher without gaining admin","DNS Poisoning — they redirected traffic","ARP Poisoning — they intercepted packets"],
+   correct:1,
+   exp:"Horizontal Privilege Escalation: the attacker moved from their standard user account to accessing OTHER users' resources (CEO, HR) — not necessarily gaining 'admin' but accessing data belonging to other accounts at the same or higher level.",
+   ar:"التصعيد الأفقي: المهاجم انتقل من حسابه العادي للوصول لموارد مستخدمين آخرين (CEO, HR) — ليس بالضرورة صلاحيات مدير، لكن الوصول لبيانات حسابات أخرى."},
+
+  {id:139,type:"tf",topic:"Applied Thinking",
+   text:"Using 'traceroute' to map all routers between an attacker and the target is an example of PASSIVE reconnaissance.",
+   correct:false,
+   exp:"FALSE. Traceroute sends actual network packets (probes) to the target to discover routers along the path. This is ACTIVE reconnaissance — the attacker is actively sending packets that the target and intermediate routers can detect.",
+   ar:"خطأ! Traceroute يُرسل حزم شبكية فعلية للهدف لاكتشاف الراوترات على المسار. هذا استطلاع نشط — المهاجم يرسل حزم يمكن للهدف والراوترات الوسيطة رصدها."},
+
+  {id:140,type:"tf",topic:"Applied Thinking",
+   text:"A Script Kiddie who accidentally discovers a zero-day vulnerability and successfully breaches a major government system should still be classified as an 'unstructured' threat.",
+   correct:true,
+   exp:"TRUE. Threat classification is based on the attacker's skill level and intent, not the outcome. Script Kiddies are unstructured threats by definition (low skill, use prebuilt tools, opportunistic). Even if they accidentally cause major damage, the classification is based on who they are, not what happened.",
+   ar:"صحيح! تصنيف التهديد يعتمد على مستوى مهارة المهاجم ونيته، وليس على النتيجة. Script Kiddies بالتعريف تهديدات غير منظمة. حتى لو تسببوا في ضرر كبير عرضاً، التصنيف يعتمد على هويتهم."}
+];
+
+// ══════════════════════════════════════════
+// HARD MODE STATE & LOGIC
+// ══════════════════════════════════════════
+var hAnswered = {};
+var hTotalAnswered = 0;
+var hActiveQuestions = [];
+
+function hInitQuestions(doShuffle) {
+  if (doShuffle) {
+    var sq = shuffle(hardQuestions);
+    hActiveQuestions = [];
+    for (var i = 0; i < sq.length; i++) {
+      if (sq[i].type === 'mc') {
+        hActiveQuestions.push(cloneShuffleOptions(sq[i]));
+      } else {
+        hActiveQuestions.push(sq[i]);
+      }
+    }
+  } else {
+    hActiveQuestions = hardQuestions.slice();
+  }
+}
+
+function hGetQ(qId) {
+  for (var i = 0; i < hActiveQuestions.length; i++) {
+    if (hActiveQuestions[i].id === qId) return hActiveQuestions[i];
+  }
+  return null;
+}
+
+function hBuildExam() {
+  var container = document.getElementById('hContainer');
+  if (!container) return;
+  var html = '';
+  var seenTopics = [];
+
+  for (var i = 0; i < hActiveQuestions.length; i++) {
+    var q = hActiveQuestions[i];
+    var t = q.topic;
+    var found = false;
+    for (var k = 0; k < seenTopics.length; k++) {
+      if (seenTopics[k] === t) { found = true; break; }
+    }
+    if (!found) {
+      seenTopics.push(t);
+      html += '<div class="sdiv"><div class="sdiv-line" style="background:rgba(255,68,136,0.3)"></div><div class="sdiv-lbl" style="color:#ff4488;">' + t + '</div><div class="sdiv-line" style="background:rgba(255,68,136,0.3)"></div></div>';
+    }
+
+    var typeBadge = q.type === 'mc'
+      ? '<span class="qbadge mc-badge" style="background:rgba(255,68,136,0.1);color:#ff4488;">MCQ</span>'
+      : '<span class="qbadge tf-badge" style="background:rgba(255,68,136,0.1);color:#ff6699;">T/F</span>';
+
+    html += '<div class="qblock" id="hqb-' + q.id + '" style="border-color:rgba(255,68,136,0.2);">';
+    html += '<div class="qmeta"><span class="qnum" style="color:rgba(255,68,136,0.6);">Q' + (i+1) + '</span>' + typeBadge + '<span class="qtopic" style="color:#ff4488;">' + q.topic + '</span></div>';
+    html += '<div class="qtext">' + q.text + '</div>';
+
+    if (q.type === 'mc') {
+      var letters = ['A','B','C','D'];
+      html += '<div class="mc-opts">';
+      for (var oi = 0; oi < q.options.length; oi++) {
+    html += '<button class="mc-opt" id="hopt-' + q.id + '-' + oi + '" onclick="hAnswerMC(' + q.id + ',' + oi + ')">';
+
+        html += '<span class="opt-l">' + letters[oi] + '</span>';
+        html += q.options[oi];
+        html += '</button>';
+      }
+      html += '</div>';
+    } else {
+      html += '<div class="tf-opts">';
+    html += '<button class="tf-btn" id="htf-' + q.id + '-true" onclick="hAnswerTF(' + q.id + ',true)">TRUE</button>';
+
+    html += '<button class="tf-btn" id="htf-' + q.id + '-false" onclick="hAnswerTF(' + q.id + ',false)">FALSE</button>';
+
+      html += '</div>';
+    }
+
+    html += '<div class="qfb" id="hfb-' + q.id + '">';
+    html += '<div class="fb-en" id="hfben-' + q.id + '"></div>';
+    html += '<div class="fb-ar" id="hfbar-' + q.id + '"></div>';
+    html += '</div>';
+    html += '</div>';
+  }
+  container.innerHTML = html;
+}
+
+function hAnswerMC(qId, sel) {
+  if (hAnswered[qId] !== undefined) return;
+  var q = hGetQ(qId);
+  if (!q) return;
+  var isC = (sel === q.correct);
+  hAnswered[qId] = isC;
+  hTotalAnswered++;
+
+  for (var oi = 0; oi < q.options.length; oi++) {
+    var btn = document.getElementById('hopt-' + qId + '-' + oi);
+    if (!btn) continue;
+    btn.disabled = true;
+    if (oi === q.correct) btn.classList.add('rc');
+  }
+  var selBtn = document.getElementById('hopt-' + qId + '-' + sel);
+  if (selBtn) { selBtn.classList.remove('rc'); selBtn.classList.add(isC ? 'c' : 'w'); }
+  hShowFB(qId, isC, q);
+  hMarkBlock(qId, isC);
+  hUpdateProg();
+}
+
+function hAnswerTF(qId, sel) {
+  if (hAnswered[qId] !== undefined) return;
+  var q = hGetQ(qId);
+  if (!q) return;
+  var isC = (sel === q.correct);
+  hAnswered[qId] = isC;
+  hTotalAnswered++;
+
+  var tBtn = document.getElementById('htf-' + qId + '-true');
+  var fBtn = document.getElementById('htf-' + qId + '-false');
+  if (tBtn) tBtn.disabled = true;
+  if (fBtn) fBtn.disabled = true;
+  var cBtn = document.getElementById('htf-' + qId + '-' + q.correct);
+  if (cBtn) cBtn.classList.add('rc');
+  var sBtn = document.getElementById('htf-' + qId + '-' + sel);
+  if (sBtn) { sBtn.classList.remove('rc'); sBtn.classList.add(isC ? 'c' : 'w'); }
+  hShowFB(qId, isC, q);
+  hMarkBlock(qId, isC);
+  hUpdateProg();
+}
+
+function hShowFB(qId, isC, q) {
+  var fb = document.getElementById('hfb-' + qId);
+  var fben = document.getElementById('hfben-' + qId);
+  var fbar = document.getElementById('hfbar-' + qId);
+  if (!fb || !fben || !fbar) return;
+  fb.classList.add('on');
+  fb.classList.add(isC ? 'cfb' : 'wfb');
+  fben.textContent = (isC ? '✓ Correct! ' : '✗ Incorrect. ') + q.exp;
+  fbar.textContent = q.ar;
+}
+
+function hMarkBlock(qId, isC) {
+  var block = document.getElementById('hqb-' + qId);
+  if (block) block.classList.add(isC ? 'c' : 'w');
+}
+
+function hUpdateProg() {
+  var total = hActiveQuestions.length;
+  var pct = Math.round((hTotalAnswered / total) * 100);
+  var bar = document.getElementById('hProgBar');
+  if (bar) bar.style.width = pct + '%';
+  var ad = document.getElementById('hAnswDisp');
+  if (ad) ad.textContent = hTotalAnswered;
+  var correct = 0;
+  for (var k in hAnswered) { if (hAnswered[k]) correct++; }
+  var sd = document.getElementById('hScoreDisp');
+  if (sd) sd.textContent = hTotalAnswered > 0 ? (Math.round((correct / hTotalAnswered) * 100) + '%') : '—';
+}
+
+function hCheckAll() {
+  for (var i = 0; i < hActiveQuestions.length; i++) {
+    var q = hActiveQuestions[i];
+    if (hAnswered[q.id] !== undefined) continue;
+    hAnswered[q.id] = false;
+    hTotalAnswered++;
+
+    if (q.type === 'mc') {
+      for (var oi = 0; oi < q.options.length; oi++) {
+        var btn = document.getElementById('hopt-' + q.id + '-' + oi);
+        if (btn) { btn.disabled = true; if (oi === q.correct) btn.classList.add('rc'); }
+      }
+    } else {
+      var tB = document.getElementById('htf-' + q.id + '-true');
+      var fB = document.getElementById('htf-' + q.id + '-false');
+      if (tB) tB.disabled = true;
+      if (fB) fB.disabled = true;
+      var cB = document.getElementById('htf-' + q.id + '-' + q.correct);
+      if (cB) cB.classList.add('rc');
+    }
+
+    var fb = document.getElementById('hfb-' + q.id);
+    var fben = document.getElementById('hfben-' + q.id);
+    var fbar = document.getElementById('hfbar-' + q.id);
+    if (fb && fben && fbar) {
+      fb.classList.add('on', 'wfb');
+      fben.textContent = '✗ Not answered. ' + q.exp;
+      fbar.textContent = q.ar;
+    }
+    hMarkBlock(q.id, false);
+  }
+  hUpdateProg();
+  hShowScore();
+}
+
+function hShowScore() {
+  var total = hActiveQuestions.length;
+  var correct = 0;
+  for (var k in hAnswered) { if (hAnswered[k]) correct++; }
+  var pct = Math.round((correct / total) * 100);
+  var panel = document.getElementById('hScorePanel');
+  if (!panel) return;
+  panel.classList.add('on');
+
+  var fp = document.getElementById('hFinPct');
+  var fg = document.getElementById('hFinGrade');
+  var fc = document.getElementById('hFinC');
+  var fw = document.getElementById('hFinW');
+  var fm = document.getElementById('hScoreMsg');
+
+  if (fp) fp.textContent = pct + '%';
+  if (fc) fc.textContent = correct;
+  if (fw) fw.textContent = (total - correct);
+
+  var grade, msg;
+  if (pct >= 85) { grade = 'A+'; msg = '🔥 استثنائي! أنت تفهم المادة فهماً عميقاً جداً — مستوى متقدم حقيقي!'; }
+  else if (pct >= 70) { grade = 'A'; msg = '💪 ممتاز! فهمك قوي — راجع الأسئلة التي أخطأت فيها وفكّر في المنطق خلفها.'; }
+  else if (pct >= 55) { grade = 'B'; msg = '📖 جيد! لكن بعض المفاهيم تحتاج فهماً أعمق. راجع Concepts وعد للـ Hard Mode.'; }
+  else if (pct >= 40) { grade = 'C'; msg = '⚠️ تحتاج مراجعة أعمق — ابدأ بالـ Exam العادي حتى تتقن الأساس أولاً.'; }
+  else { grade = 'D'; msg = '🔄 لا بأس! Hard Mode صعب. راجع المحاضرة جيداً ثم ارجع للـ Exam العادي أولاً.'; }
+
+  if (fg) fg.textContent = grade;
+  if (fm) fm.textContent = msg;
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function hResetExam() {
+  hAnswered = {};
+  hTotalAnswered = 0;
+  var bar = document.getElementById('hProgBar');
+  if (bar) bar.style.width = '0%';
+  var ad = document.getElementById('hAnswDisp');
+  if (ad) ad.textContent = '0';
+  var sd = document.getElementById('hScoreDisp');
+  if (sd) sd.textContent = '—';
+  var sp = document.getElementById('hScorePanel');
+  if (sp) sp.classList.remove('on');
+  hInitQuestions(false);
+  hBuildExam();
+  window.scrollTo(0, 0);
+}
+
+function hShuffleExam() {
+  hAnswered = {};
+  hTotalAnswered = 0;
+  var bar = document.getElementById('hProgBar');
+  if (bar) bar.style.width = '0%';
+  var ad = document.getElementById('hAnswDisp');
+  if (ad) ad.textContent = '0';
+  var sd = document.getElementById('hScoreDisp');
+  if (sd) sd.textContent = '—';
+  var sp = document.getElementById('hScorePanel');
+  if (sp) sp.classList.remove('on');
+  hInitQuestions(true);
+  hBuildExam();
+  window.scrollTo(0, 0);
+}
+
+// init hard mode (shuffled)
+hInitQuestions(true);
+hBuildExam();
+</script>
+
+</body>
+</html>
